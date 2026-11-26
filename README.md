@@ -98,6 +98,10 @@ O aluno consulta **Minhas notas**, enquanto coordenação e diretoria consultam 
 
 O aluno abre **Meu boletim** para ver as próprias notas por disciplina e bimestre. Coordenação e diretoria abrem **Boletim por turma** e escolhem uma turma. O boletim soma as notas lançadas de atividades e da prova. Quando a diretoria altera a média mínima, o boletim recalcula a situação com a regra vigente e preserva as notas lançadas.
 
+## Compartilhar materiais de apoio
+
+Em **Materiais de apoio**, o professor seleciona uma turma e disciplina em que atua e publica um link HTTP ou HTTPS com título e descrição opcional. O professor pode editar esses campos. Os alunos consultam os materiais das turmas em que estão matriculados.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

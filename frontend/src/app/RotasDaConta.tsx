@@ -7,6 +7,7 @@ import { Login } from '../features/contas/components/Login'
 import { useSessao } from '../features/contas/hooks/useSessao'
 import { perfis } from '../features/contas/types'
 import { AreaEscolar } from '../features/escola/components/AreaEscolar'
+import { Materiais } from '../features/materiais/components/Materiais'
 import { ConsultaNotas } from '../features/notas/components/ConsultaNotas'
 import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
@@ -44,6 +45,9 @@ export function RotasDaConta() {
       <Route path="atividades" element={usuario && podeVerAtividades
         ? <Atividades key={usuario.id} usuario={usuario.id} professor={usuario.perfil === 'professor'} inicio={destino} />
         : <Navigate to={destino} replace />} />
+      <Route path="materiais" element={usuario && podeVerAtividades
+        ? <Materiais key={usuario.id} usuario={usuario.id} professor={usuario.perfil === 'professor'} inicio={destino} />
+        : <Navigate to={destino} replace />} />
       <Route path="notas" element={usuario && podeConsultarNotas
         ? <ConsultaNotas key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         : <Navigate to={destino} replace />} />
@@ -62,6 +66,7 @@ export function RotasDaConta() {
                 <Inicio usuario={usuario} />
                 {podeGerir && <p><Link to="/escola">Gestão escolar</Link></p>}
                 {podeVerAtividades && <p><Link to="/atividades">Atividades e provas</Link></p>}
+                {podeVerAtividades && <p><Link to="/materiais">Materiais de apoio</Link></p>}
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
               </>
