@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
 
+from escolas.models import data_local_da_publicacao
+
 _validar_url_web = URLValidator(schemes=["http", "https"])
 _url_intranet = re.compile(
     r"https?://[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?::[0-9]{1,5})?(?:[/?#]\S*)?",
@@ -37,6 +39,7 @@ class Material(models.Model):
     descricao = models.TextField(blank=True, max_length=2000)
     url = models.CharField(max_length=2048, validators=[validar_url_material])
     versao = models.PositiveIntegerField(default=1, editable=False)
+    publicado_em = models.DateField(default=data_local_da_publicacao, editable=False, null=True)
 
     class Meta:
         ordering = ["-pk"]

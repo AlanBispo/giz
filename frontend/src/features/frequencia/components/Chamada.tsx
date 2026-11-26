@@ -18,7 +18,7 @@ const chaveSalvarChamada = (usuario: number) => ['frequencia', usuario, 'salvar-
 export function LancarChamada({ usuario }: { usuario: number }) {
   const vinculos = useQuery(consultaVinculos(usuario))
   const salvando = useIsMutating({ mutationKey: chaveSalvarChamada(usuario) }) > 0
-  const [filtro, selecionar] = useState<Filtro>()
+  const [abertura, selecionar] = useState<{ filtro: Filtro; numero: number }>()
   const { register, handleSubmit, formState: { errors } } = useForm<Filtro>({
     resolver: zodResolver(filtroSchema),
     defaultValues: { vinculo: '', data: '' },
@@ -32,12 +32,14 @@ export function LancarChamada({ usuario }: { usuario: number }) {
     </>
   )
   if (!vinculos.data.length) return <p>Nenhuma turma e disciplina atribuída a você.</p>
-  const vinculoSelecionado = vinculos.data.find(({ id }) => String(id) === filtro?.vinculo)
+  const vinculoSelecionado = vinculos.data.find(({ id }) => String(id) === abertura?.filtro.vinculo)
 
   return (
     <>
       <form noValidate onSubmit={handleSubmit((valores) => {
-        if (!salvando) selecionar(valores)
+        if (!salvando) {
+          selecionar((anterior) => ({ filtro: valores, numero: (anterior?.numero ?? 0) + 1 }))
+        }
       })}>
         <label>
           Turma e disciplina
@@ -56,11 +58,11 @@ export function LancarChamada({ usuario }: { usuario: number }) {
         </label>
         <button type="submit" disabled={salvando}>Abrir chamada</button>
       </form>
-      {filtro && vinculoSelecionado && (
+      {abertura && vinculoSelecionado && (
         <Folha
-          key={`${filtro.vinculo}:${filtro.data}`}
+          key={abertura.numero}
           usuario={usuario}
-          filtro={filtro}
+          filtro={abertura.filtro}
           titulo={`${vinculoSelecionado.nome_turma} · ${vinculoSelecionado.nome_disciplina}`}
         />
       )}

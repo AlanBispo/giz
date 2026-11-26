@@ -51,6 +51,10 @@ function campoPessoa(perfil: 'professor' | 'aluno', rotulo: string): Campo {
   }
 }
 
+function exibirData(valor: Registro[string], vazio: string): string {
+  return typeof valor === 'string' ? valor.split('-').reverse().join('/') : vazio
+}
+
 const colunaAno = { nome: 'ano', rotulo: 'Ano letivo' }
 const colunaNome = { nome: 'nome', rotulo: 'Nome' }
 
@@ -125,6 +129,11 @@ export const cadastros: Record<Recurso, Cadastro> = {
   matriculas: {
     titulo: 'Matrículas',
     campos: [campoPessoa('aluno', 'Aluno'), campoTurma],
-    colunas: [{ nome: 'nome_aluno', rotulo: 'Aluno' }, { nome: 'nome_turma', rotulo: 'Turma' }],
+    colunas: [
+      { nome: 'nome_aluno', rotulo: 'Aluno' },
+      { nome: 'nome_turma', rotulo: 'Turma' },
+      { nome: 'inicio', rotulo: 'Início', exibir: ({ inicio }) => exibirData(inicio, 'Sem data registrada') },
+      { nome: 'fim', rotulo: 'Vigência encerrada a partir de', exibir: ({ fim }) => exibirData(fim, '—') },
+    ],
   },
 }

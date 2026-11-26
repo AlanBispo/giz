@@ -12,4 +12,8 @@ router.register("disciplinas", views.DisciplinaViewSet, basename="disciplina")
 router.register("vinculos", views.VinculoDocenteViewSet, basename="vinculo")
 router.register("matriculas", views.MatriculaViewSet, basename="matricula")
 
-urlpatterns = [path("regras/", views.RegrasView.as_view(), name="regras-escola"), *router.urls]
+urlpatterns = [
+    path("regras/", views.RegrasView.as_view(), name="regras-escola"),
+    path("transferencias/", views.TransferenciaView.as_view(), name="transferencia"),
+    *router.urls,
+]

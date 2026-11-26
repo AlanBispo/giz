@@ -15,5 +15,5 @@ def materiais_visiveis(*, usuario: Usuario) -> QuerySet[Material]:
         )))
     if usuario.perfil == Usuario.Perfil.ALUNO:
         matriculas = Matricula.objects.filter(aluno=usuario, turma_id=OuterRef("turma_id"))
-        return materiais.filter(Exists(matriculas))
+        return materiais.filter(Exists(matriculas.para_publicacao(data=OuterRef("publicado_em"))))
     return materiais.none()

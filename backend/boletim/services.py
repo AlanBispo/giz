@@ -1,5 +1,6 @@
 from contas.models import Usuario
 from escolas.models import Escola, Turma
+from frequencia.selectors import frequencia_do_aluno
 
 from .selectors import totais_por_bimestre
 
@@ -14,4 +15,7 @@ def consultar_boletim(*, usuario: Usuario, turma: Turma | None = None) -> dict:
             "aluno": nome or total["usuario"],
             "situacao": "aprovado" if total["nota"] >= media_minima else "abaixo_da_media",
         })
-    return {"media_minima": media_minima, "linhas": linhas}
+    boletim = {"media_minima": media_minima, "linhas": linhas}
+    if turma is None:
+        boletim["frequencia"] = frequencia_do_aluno(aluno=usuario)
+    return boletim
