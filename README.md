@@ -104,6 +104,10 @@ No perfil **Professor**, abra **Chamada**, selecione a turma e a disciplina e in
 
 Alunos veem suas próprias faltas em **Minhas faltas**. Coordenação e diretoria consultam as marcações em **Frequência por turma**.
 
+## Compartilhar materiais de apoio
+
+Em **Materiais de apoio**, o professor seleciona uma turma e disciplina em que atua e publica um link HTTP ou HTTPS com título e descrição opcional. O professor pode editar esses campos. Os alunos consultam os materiais das turmas em que estão matriculados.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:
