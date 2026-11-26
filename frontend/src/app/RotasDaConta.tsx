@@ -7,6 +7,7 @@ import { Login } from '../features/contas/components/Login'
 import { useSessao } from '../features/contas/hooks/useSessao'
 import { perfis } from '../features/contas/types'
 import { AreaEscolar } from '../features/escola/components/AreaEscolar'
+import { Frequencia } from '../features/frequencia/components/Frequencia'
 import { ConsultaNotas } from '../features/notas/components/ConsultaNotas'
 import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
@@ -34,6 +35,7 @@ export function RotasDaConta() {
   const podeGerir = diretoria || usuario?.perfil === 'coordenacao'
   const podeVerAtividades = usuario?.perfil === 'professor' || usuario?.perfil === 'aluno'
   const podeConsultarNotas = podeGerir || usuario?.perfil === 'aluno'
+  const modoFrequencia = usuario?.perfil === 'professor' ? 'chamada' : podeGerir ? 'turma' : 'faltas'
 
   return (
     <Routes>
@@ -50,6 +52,9 @@ export function RotasDaConta() {
       <Route path="boletim" element={usuario && podeConsultarNotas
         ? <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         : <Navigate to={destino} replace />} />
+      <Route path="frequencia" element={usuario
+        ? <Frequencia key={usuario.id} usuario={usuario.id} modo={modoFrequencia} inicio={destino} />
+        : <Navigate to={destino} replace />} />
       <Route path="notas/:publicacaoId" element={usuario?.perfil === 'professor'
         ? <LancamentoNotas key={usuario.id} usuario={usuario.id} />
         : <Navigate to={destino} replace />} />
@@ -64,6 +69,8 @@ export function RotasDaConta() {
                 {podeVerAtividades && <p><Link to="/atividades">Atividades e provas</Link></p>}
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
+                <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'
+                  : modoFrequencia === 'turma' ? 'Frequência por turma' : 'Minhas faltas'}</Link></p>
               </>
             : <Navigate to={destino} replace />}
         />
