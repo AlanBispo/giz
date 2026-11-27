@@ -105,6 +105,7 @@ function Folha({ usuario, titulo, filtro: { vinculo, data } }: {
     <section className="folha-chamada">
       <h2>Chamada de <time dateTime={data}>{data.split('-').reverse().join('/')}</time></h2>
       <p>{titulo}</p>
+      {chamada.aula_cancelada && <p role="status">Aula cancelada. As marcações anteriores ficam disponíveis para consulta.</p>}
       {gravar.isError && <p role="alert">
         {mensagemDeErro(gravar.error, { marcacoes: 'Marcações' })}
       </p>}
@@ -118,7 +119,7 @@ function Folha({ usuario, titulo, filtro: { vinculo, data } }: {
         key={`${chamada.versao}:${matriculas}`}
         chamada={chamada}
         salvando={gravar.isPending}
-        bloqueado={conflito || consulta.isFetching}
+        bloqueado={chamada.aula_cancelada || conflito || consulta.isFetching}
         salvar={(marcacoes) => gravar.mutate({ versao: chamada.versao, marcacoes })}
       />
     </section>

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router'
 
 import { Atividades } from '../features/atividades/components/Atividades'
@@ -11,6 +12,8 @@ import { Frequencia } from '../features/frequencia/components/Frequencia'
 import { Materiais } from '../features/materiais/components/Materiais'
 import { ConsultaNotas } from '../features/notas/components/ConsultaNotas'
 import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
+
+const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -56,6 +59,11 @@ export function RotasDaConta() {
       <Route path="boletim" element={usuario && podeConsultarNotas
         ? <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         : <Navigate to={destino} replace />} />
+      <Route path="calendario" element={usuario
+        ? <Suspense fallback={<p role="status">Carregando calendário…</p>}>
+          <Calendario key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
       <Route path="frequencia" element={usuario
         ? <Frequencia key={usuario.id} usuario={usuario.id} modo={modoFrequencia} inicio={destino} />
         : <Navigate to={destino} replace />} />
@@ -74,6 +82,7 @@ export function RotasDaConta() {
                 {podeVerAtividades && <p><Link to="/materiais">Materiais de apoio</Link></p>}
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
+                <p><Link to="/calendario">Calendário escolar</Link></p>
                 <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'
                   : modoFrequencia === 'turma' ? 'Frequência por turma' : 'Minhas faltas'}</Link></p>
               </>

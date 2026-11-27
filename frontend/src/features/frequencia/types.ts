@@ -14,6 +14,7 @@ export const vinculosSchema = z.array(z.object({
 
 export const chamadaSchema = z.object({
   versao: z.number().int(),
+  aula_cancelada: z.boolean(),
   alunos: z.array(z.object({
     matricula: z.number().int(),
     nome: z.string(),

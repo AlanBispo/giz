@@ -1,0 +1,52 @@
+main:has(.area-calendario) {
+  max-width: 68rem;
+  margin-top: 1rem;
+}
+
+.area-calendario a {
+  color: #224b37;
+}
+
+.area-calendario section {
+  margin-top: 1.5rem;
+}
+
+.area-calendario form {
+  max-width: 28rem;
+}
+
+.area-calendario select {
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid #6a8475;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.tabela-calendario {
+  overflow-x: auto;
+}
+
+.tabela-calendario table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-calendario th,
+.tabela-calendario td {
+  padding: 0.625rem;
+  border-bottom: 1px solid #c9d9ce;
+  vertical-align: top;
+}
+
+.tabela-calendario thead th {
+  background: #f1f6f2;
+}
+
+.tabela-calendario small {
+  display: block;
+  font-weight: 400;
+}
