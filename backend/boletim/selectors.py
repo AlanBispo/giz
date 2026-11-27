@@ -1,9 +1,21 @@
-from django.db.models import F, Q, QuerySet, Sum
+from django.db.models import Exists, F, OuterRef, Q, QuerySet, Sum
 
 from atividades.models import Publicacao
 from contas.models import Usuario
-from escolas.models import Turma
+from escolas.models import Matricula, Turma
 from notas.selectors import notas_visiveis
+
+
+def alunos_da_turma(*, turma: Turma) -> QuerySet[Usuario]:
+    matriculas = Matricula.objects.filter(turma=turma, aluno_id=OuterRef("pk"))
+    return Usuario.objects.filter(Exists(matriculas), perfil=Usuario.Perfil.ALUNO).order_by(
+        "first_name", "last_name", "pk",
+    )
+
+
+def turmas_do_aluno(*, aluno: Usuario) -> QuerySet[Turma]:
+    matriculas = Matricula.objects.filter(aluno=aluno, turma_id=OuterRef("pk"))
+    return Turma.objects.filter(Exists(matriculas)).select_related("ano_letivo")
 
 
 def totais_por_bimestre(*, usuario: Usuario, turma: Turma | None) -> QuerySet:

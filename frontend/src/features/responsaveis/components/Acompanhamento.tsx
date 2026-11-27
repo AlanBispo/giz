@@ -50,7 +50,14 @@ export default function Acompanhamento({ usuario, inicio }: { usuario: number; i
         <>
           <h2>{dados.aluno.nome}</h2>
           {dados.boletim === null && <p>Boletim indisponível.</p>}
-          {dados.boletim && <BoletimIndividual boletim={dados.boletim} />}
+          {dados.boletim && <BoletimIndividual
+            key={dados.aluno.id}
+            boletim={dados.boletim}
+            confirmarAcesso={async () => {
+              const atual = await consulta.refetch()
+              return atual.isSuccess && atual.data.boletim === dados.boletim
+            }}
+          />}
           {dados.notas && <section>
             <h3>Notas de atividades e provas</h3>
             {dados.notas.length ? <ul>

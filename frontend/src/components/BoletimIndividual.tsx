@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react'
+
 import type { DadosBoletimIndividual, LinhaBoletim } from '../lib/boletim'
 
 import './boletim-individual.css'
@@ -45,12 +47,50 @@ export function TabelaBoletim({ linhas, daTurma = false }: { linhas: LinhaBoleti
   )
 }
 
-export function BoletimIndividual({ boletim }: { boletim: DadosBoletimIndividual }) {
+export function BoletimIndividual({ boletim, confirmarAcesso }: {
+  boletim: DadosBoletimIndividual
+  confirmarAcesso?: () => Promise<boolean>
+}) {
+  const documento = useRef<HTMLElement>(null)
+  const [verificando, verificar] = useState(false)
+  const [falha, sinalizarFalha] = useState(false)
+
+  async function imprimir() {
+    sinalizarFalha(false)
+    if (!confirmarAcesso) {
+      window.print()
+      return
+    }
+    verificar(true)
+    try {
+      if (await confirmarAcesso() && documento.current?.isConnected) window.print()
+      else sinalizarFalha(true)
+    } catch {
+      sinalizarFalha(true)
+    } finally {
+      verificar(false)
+    }
+  }
+
   return (
-    <section aria-label="Boletim escolar individual">
-      <p>Média mínima da escola <strong>{notaFormatada(boletim.media_minima)}</strong></p>
-      <TabelaBoletim linhas={boletim.linhas} />
-      {boletim.frequencia && <FrequenciaBoletim frequencia={boletim.frequencia} />}
+    <section>
+      <button type="button" disabled={verificando} onClick={() => void imprimir()}>
+        {verificando ? 'Verificando acesso…' : 'Imprimir boletim'}
+      </button>
+      {falha && <p role="alert">Atualize a consulta e confira o boletim antes de imprimir.</p>}
+      <article ref={documento} className="boletim-impressao" aria-label="Boletim escolar individual">
+        <header className="cabecalho-boletim">
+          <h2>Boletim escolar</h2>
+          <p><strong>{boletim.escola}</strong></p>
+          <p>Aluno <strong>{boletim.aluno}</strong></p>
+          {boletim.turmas.length > 0 && <p>Turmas e anos letivos{' '}
+            {boletim.turmas.map(({ nome, ano }) => `${nome} (${ano})`).join(' · ')}
+          </p>}
+          <p>Média mínima da escola <strong>{notaFormatada(boletim.media_minima)}</strong></p>
+        </header>
+        <TabelaBoletim linhas={boletim.linhas} />
+        {boletim.frequencia && <FrequenciaBoletim frequencia={boletim.frequencia} />}
+      </article>
     </section>
   )
 }

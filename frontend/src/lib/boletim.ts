@@ -24,11 +24,14 @@ const frequenciaSchema = z.object({
 })
 
 export const boletimSchema = z.object({
+  escola: z.string(),
   media_minima: z.string(),
   linhas: z.array(linhaSchema),
 })
 
 export const boletimIndividualSchema = boletimSchema.extend({
+  aluno: z.string(),
+  turmas: z.array(z.object({ nome: z.string(), ano: z.number().int() })),
   frequencia: z.array(frequenciaSchema).optional(),
 })
 

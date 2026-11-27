@@ -11,7 +11,8 @@ from contas.models import Usuario
 from escolas.models import Escola, Turma
 from escolas.permissions import CoordenaEscola
 
-from .serializers import BoletimSerializer
+from .selectors import alunos_da_turma
+from .serializers import AlunoBoletimSerializer, BoletimSerializer
 from .services import consultar_boletim
 
 
@@ -43,3 +44,22 @@ class BoletimDaTurmaView(APIView):
     def get(self, request: Request, pk: int) -> Response:
         turma = get_object_or_404(Turma, pk=pk)
         return _responder_boletim(usuario=request.user, turma=turma)
+
+
+@method_decorator(never_cache, name="dispatch")
+class AlunosDaTurmaView(APIView):
+    permission_classes = [CoordenaEscola]
+
+    def get(self, request: Request, pk: int) -> Response:
+        turma = get_object_or_404(Turma, pk=pk)
+        return Response(AlunoBoletimSerializer(alunos_da_turma(turma=turma), many=True).data)
+
+
+@method_decorator(never_cache, name="dispatch")
+class BoletimIndividualDaGestaoView(APIView):
+    permission_classes = [CoordenaEscola]
+
+    def get(self, request: Request, pk: int, aluno_id: int) -> Response:
+        turma = get_object_or_404(Turma, pk=pk)
+        aluno = get_object_or_404(alunos_da_turma(turma=turma), pk=aluno_id)
+        return _responder_boletim(usuario=aluno)
