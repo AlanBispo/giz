@@ -11,6 +11,7 @@ const schema = z.object({
   titulo: z.string().trim().min(1, 'Informe o título.').max(150),
   descricao: z.string().trim().max(5000),
   data: z.iso.date('Informe uma data válida.'),
+  prazo_entrega: z.union([z.iso.date('Informe um prazo válido.'), z.literal('')]),
   tipo: tipoSchema,
   vinculo: z.string().min(1, 'Selecione uma turma e disciplina.'),
   bimestre: z.string().min(1, 'Selecione o bimestre.'),
@@ -18,6 +19,9 @@ const schema = z.object({
 }).refine((dados) => dados.tipo === 'prova' || /^\d{1,3}([.,]\d{1,2})?$/.test(dados.valor), {
   path: ['valor'],
   error: 'Informe um valor entre 0 e 999,99.',
+}).refine(({ tipo, data, prazo_entrega }) => tipo === 'prova' || !prazo_entrega || prazo_entrega >= data, {
+  path: ['prazo_entrega'],
+  error: 'Informe um prazo igual ou posterior à data da atividade.',
 })
 
 const chaveVinculo = (vinculo: Pick<Vinculo, 'turma' | 'disciplina'>) =>
@@ -39,6 +43,7 @@ export function FormularioPublicacao({ usuario, vinculos, publicacao, concluir }
         titulo: publicacao?.titulo ?? '',
         descricao: publicacao?.descricao ?? '',
         data: publicacao?.data ?? '',
+        prazo_entrega: publicacao?.prazo_entrega ?? '',
         tipo: publicacao?.tipo ?? 'atividade',
         vinculo: publicacao ? chaveVinculo(publicacao) : vinculos.length === 1 ? chaveVinculo(vinculos[0]) : '',
         bimestre: publicacao ? String(publicacao.bimestre) : '',
@@ -61,6 +66,7 @@ export function FormularioPublicacao({ usuario, vinculos, publicacao, concluir }
         descricao: dados.descricao,
         tipo: dados.tipo,
         data: dados.data,
+        prazo_entrega: dados.tipo === 'atividade' ? dados.prazo_entrega || null : null,
         versao: publicacao?.versao,
         ...(dados.tipo === 'atividade' ? { valor: dados.valor.replace(',', '.') } : {}),
       }, publicacao?.id)
@@ -150,6 +156,13 @@ export function FormularioPublicacao({ usuario, vinculos, publicacao, concluir }
             <input type="date" {...register('data')} />
             {errors.data && <span role="alert">{errors.data.message}</span>}
           </label>
+          {tipo === 'atividade' && (
+            <label>
+              Prazo para entrega em texto (opcional)
+              <input type="date" {...register('prazo_entrega')} />
+              {errors.prazo_entrega && <span role="alert">{errors.prazo_entrega.message}</span>}
+            </label>
+          )}
           {tipo === 'atividade' ? (
             <label>
               Valor em pontos

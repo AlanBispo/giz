@@ -1,5 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from rest_framework import status
 from rest_framework.exceptions import APIException, NotFound
 from rest_framework.exceptions import ValidationError as ErroEntrada
@@ -11,10 +13,11 @@ from escolas.models import Escola
 
 from . import services
 from .models import Publicacao
-from .permissions import Professor, ProfessorOuAlunoEmLeitura
+from .permissions import Aluno, Professor, ProfessorOuAlunoEmLeitura
 from .selectors import contexto_docente, publicacoes_visiveis
 from .serializers import (
-    ContextoSerializer, PeriodoSerializer, PublicacaoSerializer, SaldoSerializer, VersaoSerializer,
+    ContextoSerializer, EntregaSerializer, PeriodoSerializer, PublicacaoSerializer,
+    RespostaAtividadeSerializer, SaldoSerializer, VersaoSerializer,
 )
 
 
@@ -49,6 +52,7 @@ def _salvar(request: Request, *, pk: int | None = None) -> Response:
     return Response(PublicacaoSerializer(publicacao).data, status=codigo)
 
 
+@method_decorator(never_cache, name="dispatch")
 class PublicacoesView(APIView):
     permission_classes = [ProfessorOuAlunoEmLeitura]
 
@@ -60,6 +64,7 @@ class PublicacoesView(APIView):
         return _salvar(request)
 
 
+@method_decorator(never_cache, name="dispatch")
 class PublicacaoDetalheView(APIView):
     permission_classes = [ProfessorOuAlunoEmLeitura]
 
@@ -84,6 +89,22 @@ class PublicacaoDetalheView(APIView):
         except (Publicacao.DoesNotExist, Escola.DoesNotExist) as erro:
             raise NotFound() from erro
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@method_decorator(never_cache, name="dispatch")
+class EntregaView(APIView):
+    permission_classes = [Aluno]
+
+    def post(self, request: Request, pk: int) -> Response:
+        entrada = RespostaAtividadeSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            entrega = services.entregar_atividade(aluno=request.user, publicacao_id=pk, **entrada.validated_data)
+        except ValidationError as erro:
+            raise ErroEntrada(erro.message_dict) from erro
+        except Publicacao.DoesNotExist as erro:
+            raise NotFound() from erro
+        return Response(EntregaSerializer(entrega).data)
 
 
 class ContextoView(APIView):

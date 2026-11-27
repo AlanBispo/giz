@@ -6,6 +6,7 @@ import { ErroHttp, mensagemDeErro } from '../../../lib/http'
 import { consultaPublicacoes, consultaVinculos, excluirPublicacao, recarregarPublicacoes } from '../api/publicacoes'
 import type { Publicacao } from '../types'
 import { FormularioPublicacao } from './FormularioPublicacao'
+import { MinhaEntrega } from './MinhaEntrega'
 
 import './atividades.css'
 
@@ -74,6 +75,10 @@ export function Atividades({ usuario, professor, inicio }: {
               <p>{item.nome_turma} · {item.nome_disciplina} · {item.numero_bimestre}º bimestre</p>
               <p><time dateTime={item.data}>{item.data.split('-').reverse().join('/')}</time></p>
               {item.descricao && <p className="descricao-publicacao">{item.descricao}</p>}
+              {professor && item.prazo_entrega && <p>Prazo de entrega: <time dateTime={item.prazo_entrega}>
+                {item.prazo_entrega.split('-').reverse().join('/')}
+              </time></p>}
+              {!professor && <MinhaEntrega item={item} usuario={usuario} />}
               {professor && vinculos.data && !formulario && (
                 confirmacao?.id === item.id ? (
                   <div className="acoes-publicacao">
@@ -94,7 +99,7 @@ export function Atividades({ usuario, professor, inicio }: {
                   </div>
                 ) : (
                   <div className="acoes-publicacao">
-                    <Link to={`/notas/${item.id}`}>Lançar notas</Link>
+                    <Link to={`/notas/${item.id}`}>{item.prazo_entrega ? 'Entregas e notas' : 'Lançar notas'}</Link>
                     <button type="button" disabled={excluir.isPending} onClick={() => setFormulario(item)}>Editar</button>
                     <button type="button" disabled={excluir.isPending} onClick={() => {
                       excluir.reset()

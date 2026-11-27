@@ -16,13 +16,15 @@ class PublicacaoResumoSerializer(serializers.ModelSerializer):
         model = Publicacao
         fields = (
             "id", "titulo", "tipo", "data", "valor", "versao", "nome_turma",
-            "nome_disciplina", "numero_bimestre",
+            "nome_disciplina", "numero_bimestre", "prazo_entrega",
         )
 
 
 class AlunoLancamentoSerializer(serializers.Serializer):
     matricula = serializers.IntegerField(source="id")
     nome = serializers.CharField(source="aluno.nome_de_exibicao")
+    enviada_em = serializers.DateTimeField(allow_null=True)
+    resposta_enviada = serializers.CharField(allow_null=True)
     valor = serializers.DecimalField(
         source="valor_nota", max_digits=5, decimal_places=2, allow_null=True,
     )

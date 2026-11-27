@@ -1,12 +1,13 @@
 from collections import defaultdict
 from decimal import Decimal
 
-from django.db.models import Exists, OuterRef, QuerySet, Sum
+from django.db.models import Case, Exists, OuterRef, Q, QuerySet, Subquery, Sum, When
 
 from contas.models import Usuario
-from escolas.models import Bimestre, Disciplina, Matricula, Turma, VinculoDocente
+from escolas.models import Bimestre, Disciplina, Matricula, Turma, VinculoDocente, data_local_da_publicacao
+from notas.models import Nota
 
-from .models import Publicacao
+from .models import Entrega, Publicacao
 
 
 def vinculos_do_professor(*, professor: Usuario) -> QuerySet[VinculoDocente]:
@@ -36,8 +37,21 @@ def publicacoes_visiveis(*, usuario: Usuario) -> QuerySet[Publicacao]:
             turma_id=OuterRef("turma_id"), disciplina_id=OuterRef("disciplina_id"),
         )))
     if usuario.perfil == Usuario.Perfil.ALUNO:
+        hoje = data_local_da_publicacao()
         matriculas = Matricula.objects.filter(aluno=usuario, turma_id=OuterRef("turma_id"))
-        return publicacoes.filter(Exists(matriculas.para_publicacao(data=OuterRef("publicada_em"))))
+        inscritas_na_publicacao = matriculas.para_publicacao(data=OuterRef("publicada_em"))
+        entregas = Entrega.objects.filter(publicacao_id=OuterRef("pk"), matricula__aluno=usuario)
+        notas = Nota.objects.filter(publicacao_id=OuterRef("pk"), matricula__aluno=usuario)
+        return publicacoes.filter(Exists(inscritas_na_publicacao) | Exists(entregas)).annotate(
+            enviada_em=Subquery(entregas.order_by("pk").values("enviada_em")[:1]),
+            resposta_enviada=Subquery(entregas.order_by("pk").values("resposta")[:1]),
+            nota_aluno=Subquery(notas.order_by("pk").values("valor")[:1]),
+            pode_entregar=Case(
+                When(Q(prazo_entrega__gte=hoje)
+                     & Exists(matriculas.vigentes_em(data=hoje)) & ~Exists(entregas) & ~Exists(notas), then=True),
+                default=False,
+            ),
+        )
     return publicacoes.none()
 
 

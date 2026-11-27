@@ -64,8 +64,10 @@ class NotasTest(TestCase):
         self.assertEqual(resposta.status_code, 200)
         self.assertIn("no-store", resposta.headers["Cache-Control"])
         self.assertEqual(resposta.json()["alunos"], [
-            {"matricula": self.matricula.pk, "nome": "Alex", "valor": None},
-            {"matricula": self.segunda_matricula.pk, "nome": "Cris", "valor": None},
+            {"matricula": self.matricula.pk, "nome": "Alex", "valor": None,
+             "enviada_em": None, "resposta_enviada": None},
+            {"matricula": self.segunda_matricula.pk, "nome": "Cris", "valor": None,
+             "enviada_em": None, "resposta_enviada": None},
         ])
 
         gravadas = self._salvar((self.matricula, "0.00"), (self.segunda_matricula, "3.00"))
