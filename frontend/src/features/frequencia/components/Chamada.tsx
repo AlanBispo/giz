@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useSearchParams } from 'react-router'
 import { z } from 'zod'
 
 import { ErroHttp, mensagemDeErro } from '../../../lib/http'
@@ -9,7 +10,7 @@ import { consultaChamada, consultaVinculos, salvarChamada } from '../api/frequen
 import type { Chamada, Marcacao } from '../types'
 
 const filtroSchema = z.object({
-  vinculo: z.string().min(1, 'Selecione uma turma e disciplina.'),
+  vinculo: z.string().regex(/^[1-9]\d*$/, 'Selecione uma turma e disciplina.'),
   data: z.iso.date({ error: 'Informe a data da chamada.' }),
 })
 type Filtro = z.infer<typeof filtroSchema>
@@ -18,10 +19,16 @@ const chaveSalvarChamada = (usuario: number) => ['frequencia', usuario, 'salvar-
 export function LancarChamada({ usuario }: { usuario: number }) {
   const vinculos = useQuery(consultaVinculos(usuario))
   const salvando = useIsMutating({ mutationKey: chaveSalvarChamada(usuario) }) > 0
-  const [abertura, selecionar] = useState<{ filtro: Filtro; numero: number }>()
+  const [parametros] = useSearchParams()
+  const [inicial] = useState(() => filtroSchema.safeParse({
+    vinculo: parametros.get('vinculo'), data: parametros.get('data'),
+  }).data)
+  const [abertura, selecionar] = useState<{ filtro: Filtro; numero: number } | undefined>(
+    inicial ? { filtro: inicial, numero: 0 } : undefined,
+  )
   const { register, handleSubmit, formState: { errors } } = useForm<Filtro>({
     resolver: zodResolver(filtroSchema),
-    defaultValues: { vinculo: '', data: '' },
+    defaultValues: inicial ?? { vinculo: '', data: '' },
   })
 
   if (vinculos.isPending) return <p role="status">Carregando turmas e disciplinas…</p>

@@ -128,6 +128,12 @@ disponíveis na chamada para consulta.
 Alunos consultam os eventos gerais do seu ano letivo e as datas das turmas em que estão
 matriculados na data do item. Professores consultam o calendário das turmas em que atuam.
 
+## Registrar o diário de classe
+
+Em **Diário de classe**, o professor encontra as aulas previstas da sua turma e disciplina,
+registra ou corrige o conteúdo e abre a chamada da data correspondente. Coordenação e
+diretoria filtram o diário por turma, disciplina e período e consultam a situação da chamada.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

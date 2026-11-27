@@ -1,0 +1,40 @@
+main:has(.area-diario) {
+  max-width: 64rem;
+  margin-top: 1rem;
+}
+
+.area-diario select,
+.area-diario textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.625rem;
+  border: 1px solid #6a8475;
+  border-radius: 0.375rem;
+}
+
+.area-diario textarea {
+  resize: vertical;
+}
+
+.filtros-diario,
+.acoes-diario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.aulas-diario {
+  padding: 0;
+  list-style: none;
+}
+
+.aulas-diario li {
+  border-top: 1px solid #c9d9ce;
+  padding: 0.75rem 0;
+}
+
+.conteudo-diario {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
