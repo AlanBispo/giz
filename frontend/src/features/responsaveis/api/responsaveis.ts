@@ -4,9 +4,9 @@ import { z } from 'zod'
 import { boletimIndividualSchema } from '../../../lib/boletim'
 import { enviarJson, obterJson } from '../../../lib/http'
 
-export const area = z.enum(['boletim', 'notas', 'frequencia', 'atividades'])
+export const area = z.enum(['boletim', 'notas', 'frequencia', 'atividades', 'avisos'])
 export const nomeArea = {
-  boletim: 'Boletim', notas: 'Notas', frequencia: 'Frequência', atividades: 'Atividades e entregas',
+  boletim: 'Boletim', notas: 'Notas', frequencia: 'Frequência', atividades: 'Atividades e entregas', avisos: 'Avisos',
 } satisfies Record<z.infer<typeof area>, string>
 const id = z.number().int()
 const pessoa = z.object({ id, nome: z.string(), email: z.string() })

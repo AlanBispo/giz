@@ -1,0 +1,25 @@
+main:has(.area-avisos) {
+  max-width: 56rem;
+  margin-top: 1rem;
+}
+
+.area-avisos textarea {
+  width: 100%;
+  font: inherit;
+  padding: 0.625rem;
+}
+
+.area-avisos ul {
+  padding: 0;
+  list-style: none;
+}
+
+.area-avisos li {
+  border-top: 1px solid #c9d9ce;
+  padding: 0.75rem 0;
+}
+
+.mensagem-aviso {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
