@@ -2,6 +2,8 @@ from atividades.selectors import publicacoes_visiveis
 from boletim.serializers import BoletimSerializer
 from boletim.services import consultar_boletim
 from escolas.models import Escola
+from fechamento.serializers import ApuracaoSerializer
+from fechamento.services import apuracao_do_aluno
 from frequencia.selectors import frequencia_do_aluno
 from frequencia.serializers import FrequenciaAlunoSerializer
 from notas.selectors import notas_visiveis
@@ -23,6 +25,8 @@ def consultar_acompanhamento(*, vinculo: VinculoResponsavel) -> dict:
         else:
             boletim.pop("frequencia", None)
             dados["boletim"] = BoletimSerializer(boletim).data
+            if Area.FREQUENCIA in permitido:
+                dados["resultado_anual"] = ApuracaoSerializer(apuracao_do_aluno(aluno=aluno), many=True).data
     if Area.NOTAS in permitido:
         dados["notas"] = NotaAcompanhadaSerializer(notas_visiveis(usuario=aluno), many=True).data
     if Area.FREQUENCIA in permitido:

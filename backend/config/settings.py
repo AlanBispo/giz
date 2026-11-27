@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "diario",
     "responsaveis",
     "avisos",
+    "fechamento",
 ]
 
 MIDDLEWARE = [
