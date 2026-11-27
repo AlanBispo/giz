@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
 
+import { boletimIndividualSchema } from '../../../lib/boletim'
 import { obterJson } from '../../../lib/http'
-import { boletimSchema, turmasSchema } from '../types'
+import { turmasSchema } from '../types'
 
 export function consultaTurmas(usuario: number) {
   return queryOptions({
@@ -17,7 +18,7 @@ export function consultaBoletim(usuario: number, turma?: string) {
   const caminho = turma ? `/api/boletim/turmas/${turma}/` : '/api/boletim/meu/'
   return queryOptions({
     queryKey: ['boletim', usuario, 'consulta', turma],
-    queryFn: async ({ signal }) => boletimSchema.parse(await obterJson(caminho, signal)),
+    queryFn: async ({ signal }) => boletimIndividualSchema.parse(await obterJson(caminho, signal)),
     retry: false,
     networkMode: 'always',
     gcTime: 0,

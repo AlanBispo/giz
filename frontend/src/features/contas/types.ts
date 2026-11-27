@@ -2,13 +2,14 @@ import { z } from 'zod'
 
 import { senhaSchema } from '../../lib/validacao'
 
-const perfilSchema = z.enum(['aluno', 'professor', 'coordenacao', 'diretoria'])
+const perfilSchema = z.enum(['aluno', 'professor', 'coordenacao', 'diretoria', 'responsavel'])
 
 export const perfis = {
   aluno: 'Aluno',
   professor: 'Professor',
   coordenacao: 'Coordenação',
   diretoria: 'Diretoria',
+  responsavel: 'Responsável',
 } satisfies Record<z.infer<typeof perfilSchema>, string>
 
 export const usuarioSchema = z.object({

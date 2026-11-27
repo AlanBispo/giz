@@ -1,15 +1,13 @@
 from collections.abc import Mapping
 from datetime import date
 from decimal import Decimal
-from uuid import uuid4
 
-from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from atividades.selectors import ha_periodo_acima_do_limite
 from contas.models import Usuario
-from contas.selectors import buscar_usuario_por_email
+from contas.services import criar_conta
 
 from .models import Disciplina, Escola, Matricula, Turma, VinculoDocente
 from .selectors import listar_pessoas_escolares
@@ -18,22 +16,7 @@ from .selectors import listar_pessoas_escolares
 def cadastrar_pessoa(*, nome: str, email: str, perfil: str, senha: str) -> Usuario:
     if perfil not in (Usuario.Perfil.ALUNO, Usuario.Perfil.PROFESSOR):
         raise ValidationError({"perfil": "Selecione o perfil aluno ou professor."})
-    if buscar_usuario_por_email(email=email) is not None:
-        raise ValidationError({"email": "Já existe um usuário com este e-mail."})
-    usuario = Usuario(
-        username=uuid4().hex,
-        first_name=nome,
-        email=Usuario.objects.normalize_email(email),
-        perfil=perfil,
-    )
-    try:
-        validate_password(senha, usuario)
-    except ValidationError as erro:
-        raise ValidationError({"senha": erro.messages}) from erro
-
-    usuario.set_password(senha)
-    usuario.save()
-    return usuario
+    return criar_conta(nome=nome, email=email, perfil=perfil, senha=senha)
 
 
 def vincular_professor(

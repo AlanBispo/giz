@@ -8,11 +8,13 @@ class PerfilUsuario(models.TextChoices):
     PROFESSOR = "professor", "Professor"
     COORDENACAO = "coordenacao", "Coordenação"
     DIRETORIA = "diretoria", "Diretoria"
+    RESPONSAVEL = "responsavel", "Responsável"
 
 
 class Usuario(AbstractUser):
     Perfil = PerfilUsuario
     perfil = models.CharField(max_length=11, choices=Perfil.choices, default=Perfil.ALUNO)
+    data_nascimento = models.DateField(null=True, blank=True)
 
     @property
     def nome_de_exibicao(self) -> str:

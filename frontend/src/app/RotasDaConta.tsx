@@ -13,6 +13,8 @@ import { Materiais } from '../features/materiais/components/Materiais'
 import { ConsultaNotas } from '../features/notas/components/ConsultaNotas'
 import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
+const Acompanhamento = lazy(() => import('../features/responsaveis/components/Acompanhamento'))
+const GestaoResponsaveis = lazy(() => import('../features/responsaveis/components/GestaoResponsaveis'))
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
 
@@ -37,6 +39,7 @@ export function RotasDaConta() {
   const usuario = sessao.data
   const destino = usuario ? `/${usuario.perfil}` : '/login'
   const diretoria = usuario?.perfil === 'diretoria'
+  const responsavel = usuario?.perfil === 'responsavel'
   const podeGerir = diretoria || usuario?.perfil === 'coordenacao'
   const podeVerAtividades = usuario?.perfil === 'professor' || usuario?.perfil === 'aluno'
   const podeConsultarNotas = podeGerir || usuario?.perfil === 'aluno'
@@ -60,7 +63,17 @@ export function RotasDaConta() {
       <Route path="boletim" element={usuario && podeConsultarNotas
         ? <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         : <Navigate to={destino} replace />} />
-      <Route path="calendario" element={usuario
+      <Route path="acompanhamento" element={usuario && responsavel
+        ? <Suspense fallback={<p role="status">Carregando acompanhamento…</p>}>
+          <Acompanhamento key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
+      <Route path="vinculos-responsaveis" element={usuario && diretoria
+        ? <Suspense fallback={<p role="status">Carregando vínculos…</p>}>
+          <GestaoResponsaveis key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
+      <Route path="calendario" element={usuario && !responsavel
         ? <Suspense fallback={<p role="status">Carregando calendário…</p>}>
           <Calendario key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         </Suspense>
@@ -70,7 +83,7 @@ export function RotasDaConta() {
           <Diario key={usuario.id} usuario={usuario.id} professor={usuario.perfil === 'professor'} inicio={destino} />
         </Suspense>
         : <Navigate to={destino} replace />} />
-      <Route path="frequencia" element={usuario
+      <Route path="frequencia" element={usuario && !responsavel
         ? <Frequencia key={usuario.id} usuario={usuario.id} modo={modoFrequencia} inicio={destino} />
         : <Navigate to={destino} replace />} />
       <Route path="notas/:publicacaoId" element={usuario?.perfil === 'professor'
@@ -88,10 +101,12 @@ export function RotasDaConta() {
                 {podeVerAtividades && <p><Link to="/materiais">Materiais de apoio</Link></p>}
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
-                <p><Link to="/calendario">Calendário escolar</Link></p>
+                {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
+                {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}
+                {!responsavel && <p><Link to="/calendario">Calendário escolar</Link></p>}
                 {(podeGerir || usuario.perfil === 'professor') && <p><Link to="/diario">Diário de classe</Link></p>}
-                <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'
-                  : modoFrequencia === 'turma' ? 'Frequência por turma' : 'Minhas faltas'}</Link></p>
+                {!responsavel && <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'
+                  : modoFrequencia === 'turma' ? 'Frequência por turma' : 'Minhas faltas'}</Link></p>}
               </>
             : <Navigate to={destino} replace />}
         />
