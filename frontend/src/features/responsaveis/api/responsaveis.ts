@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { boletimIndividualSchema } from '../../../lib/boletim'
 import { enviarJson, obterJson } from '../../../lib/http'
+import { apuracaoSchema } from '../../../lib/resultadoAnual'
 
 export const area = z.enum(['boletim', 'notas', 'frequencia', 'atividades', 'avisos'])
 export const nomeArea = {
@@ -35,6 +36,7 @@ const frequencia = z.object({ id, turma: z.string(), disciplina: z.string(), dat
 const acompanhamento = z.object({
   aluno: pessoa.pick({ id: true, nome: true }),
   boletim: boletim.nullable().optional(),
+  resultado_anual: z.array(apuracaoSchema).optional(),
   notas: z.array(nota).optional(),
   frequencia: z.array(frequencia).optional(),
   atividades: z.array(atividade).optional(),

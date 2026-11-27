@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 
 import { BoletimIndividual } from '../../../components/BoletimIndividual'
+import { TabelaResultadoAnual } from '../../../components/TabelaResultadoAnual'
 
 import { consultaAcompanhamento, consultaAlunos } from '../api/responsaveis'
 
@@ -58,6 +59,10 @@ export default function Acompanhamento({ usuario, inicio }: { usuario: number; i
               return atual.isSuccess && atual.data.boletim === dados.boletim
             }}
           />}
+          {dados.resultado_anual && <section>
+            <h3>Resultado anual</h3>
+            <TabelaResultadoAnual itens={dados.resultado_anual} />
+          </section>}
           {dados.notas && <section>
             <h3>Notas de atividades e provas</h3>
             {dados.notas.length ? <ul>
