@@ -188,8 +188,8 @@ Em **Documentos da secretaria**, coordenação e diretoria escolhem o documento:
   alfabética e numerada, com a nota final e o resultado de cada disciplina. Alunos transferidos para
   outra turma ou que saíram da escola aparecem com a data e sem resultado.
 - **Histórico escolar:** escolha a turma e o aluno e, se quiser, o primeiro e o último ano. O histórico
-  reúne os anos letivos do aluno no Giz, com as turmas, as transferências, a nota final, a frequência e o
-  resultado de cada disciplina.
+  reúne os anos letivos do aluno no Giz, com as turmas, as transferências, a nota final e o resultado
+  de cada disciplina e a frequência anual.
 
 Os documentos usam só os resultados fechados em **Resultado anual**. Antes da emissão, a tela lista os
 dados faltantes, como disciplina sem fechamento ou aluno sem data de nascimento, e a impressão fica
@@ -199,7 +199,10 @@ traz linhas para local, data e assinaturas da secretaria e da direção.
 Regras provisórias do MVP, sem modelo oficial de uma escola real:
 
 - Campos obrigatórios: nome da escola, nome e data de nascimento do aluno e o resultado fechado de
-  cada disciplina das turmas do aluno no ano.
+  cada disciplina da última turma do aluno no ano. Uma disciplina que só existia na turma de origem de
+  uma transferência entra no documento apenas se tiver resultado fechado.
+- A frequência é a anual do aluno, guardada no fechamento, e aparece uma vez por ano. Aulas e faltas por
+  disciplina na ficha contam as marcações registradas; sem chamada, aparecem como **—**.
 - Resultado final do aluno no ano: reprovado por frequência se alguma disciplina tiver esse resultado;
   senão, reprovado se alguma disciplina estiver reprovada; senão, aprovado. Exemplo: Matemática
   aprovada após recuperação e Português aprovada resultam em **Aprovado**; com Português reprovada, o

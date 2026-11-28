@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from contas.models import Usuario
-from escolas.models import AnoLetivo, Escola, Matricula, Turma
+from escolas.models import AnoLetivo, Escola, Turma
 from escolas.permissions import CoordenaEscola
 
 from . import services
@@ -29,7 +29,7 @@ class FichaIndividualView(APIView):
         ano_letivo = get_object_or_404(AnoLetivo, ano=ano)
         try:
             ficha = services.ficha_individual(aluno=aluno, ano_letivo=ano_letivo)
-        except Matricula.DoesNotExist as erro:
+        except services.AlunoSemMatricula as erro:
             raise NotFound("O aluno não tem matrícula neste ano letivo.") from erro
         except Escola.DoesNotExist as erro:
             raise NotFound(SEM_ESCOLA) from erro

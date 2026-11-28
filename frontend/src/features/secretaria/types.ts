@@ -28,10 +28,9 @@ export const fichaSchema = z.object({
     media_anual: decimal,
     recuperacao: decimal,
     nota_final: decimal,
-    aulas: z.number().int(),
-    faltas: z.number().int(),
+    aulas: z.number().int().nullable(),
+    faltas: z.number().int().nullable(),
     resultado,
-    fechado_em: z.string().nullable(),
   })),
   frequencia: decimal,
   resultado_final: resultado,
@@ -60,13 +59,15 @@ export const historicoSchema = z.object({
     ano: z.number().int(),
     matriculas: z.array(matriculaSchema),
     saida: z.string().nullable(),
-    disciplinas: z.array(z.object({ disciplina: z.string(), nota_final: decimal, frequencia: decimal, resultado })),
+    frequencia: decimal,
+    disciplinas: z.array(z.object({ disciplina: z.string(), nota_final: decimal, resultado })),
     resultado_final: resultado,
   })),
   observacao: z.string(),
   faltantes: z.array(z.string()),
 })
 
+export type Turma = z.infer<typeof turmasSchema>[number]
 export type Matricula = z.infer<typeof matriculaSchema>
 export type Resultado = z.infer<typeof resultado>
 export type Ficha = z.infer<typeof fichaSchema>

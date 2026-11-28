@@ -93,6 +93,10 @@ main:has(.area-documentos) {
 }
 
 @media print {
+  .documento-previa {
+    display: none;
+  }
+
   body:has(.documento-impressao) {
     margin: 0;
     padding: 0;

@@ -1,24 +1,24 @@
+import unicodedata
 from datetime import date
-
-from django.db.models import Count, Q
 
 from contas.models import Usuario
 from escolas.models import AnoLetivo, Escola, Matricula, Turma
 from fechamento import selectors as fechamento_selectors
 from fechamento.models import Resultado
 from fechamento.services import Apuracao, apurar
-from frequencia.models import Frequencia
+
+from . import selectors
 
 OBSERVACAO_HISTORICO = "Constam apenas os anos letivos cursados no Giz."
 
 
-def _matriculas(*, aluno: Usuario, ano_letivo: AnoLetivo | None = None) -> list[Matricula]:
-    matriculas = Matricula.objects.filter(aluno=aluno).select_related(
-        "turma__ano_letivo", "transferida_de__turma", "transferida_para__turma",
-    )
-    if ano_letivo is not None:
-        matriculas = matriculas.filter(turma__ano_letivo=ano_letivo)
-    return sorted(matriculas, key=lambda m: (m.turma.ano_letivo.ano, m.inicio or date.min, m.pk))
+class AlunoSemMatricula(Exception):
+    pass
+
+
+def _ordem_alfabetica(nome: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode()
+    return sem_acento.casefold()
 
 
 def _destino(matricula: Matricula) -> Matricula | None:
@@ -39,9 +39,20 @@ def _descrever_matricula(matricula: Matricula) -> dict:
     }
 
 
+def _final(matriculas: list[Matricula]) -> Matricula:
+    abertas = [m for m in matriculas if m.fim is None]
+    if abertas:
+        return abertas[-1]
+    return max(matriculas, key=lambda m: (m.fim, m.pk))
+
+
+def _cronologica(matriculas: list[Matricula]) -> list[Matricula]:
+    return sorted(matriculas, key=lambda m: (m.inicio or m.fim or date.min, m.pk))
+
+
 def _saida(matriculas: list[Matricula]) -> date | None:
-    ultima = matriculas[-1]
-    return ultima.fim if ultima.fim and _destino(ultima) is None else None
+    final = _final(matriculas)
+    return final.fim if final.fim and _destino(final) is None else None
 
 
 def resultado_geral(*, resultados: list[str | None]) -> str | None:
@@ -59,9 +70,31 @@ def _faltante(item: Apuracao) -> str:
     return f"{item.ano_letivo.ano} · {item.disciplina.nome}: resultado não fechado. {motivo}"
 
 
-def _apuracoes_do_ano(*, aluno: Usuario, ano_letivo: AnoLetivo, matriculas: list[Matricula]) -> list[Apuracao]:
+def _ano_do_aluno(*, aluno: Usuario, ano_letivo: AnoLetivo, matriculas: list[Matricula]) -> dict:
+    saida = _saida(matriculas)
+    exigidas = {
+        d.pk for d in fechamento_selectors.disciplinas_das_turmas(turmas=[_final(matriculas).turma])
+    }
     disciplinas = fechamento_selectors.disciplinas_das_turmas(turmas=[m.turma for m in matriculas])
-    return apurar(pares=[(aluno, disciplina, ano_letivo) for disciplina in disciplinas])
+    itens, faltantes = [], []
+    for item in apurar(pares=[(aluno, disciplina, ano_letivo) for disciplina in disciplinas]):
+        if item.fechamento is not None:
+            itens.append(item)
+        elif item.disciplina.pk in exigidas:
+            itens.append(item)
+            if saida is None:
+                faltantes.append(_faltante(item))
+    if not exigidas and saida is None:
+        faltantes.append(f"{ano_letivo.ano} · Nenhuma disciplina vinculada à turma do aluno.")
+    fechados = [item.fechamento for item in itens if item.fechamento is not None]
+    frequencia = max(fechados, key=lambda f: (f.fechado_em, f.pk)).frequencia if fechados else None
+    resultado = None if saida or faltantes else resultado_geral(
+        resultados=[item.resultado for item in itens],
+    )
+    return {
+        "itens": itens, "faltantes": faltantes, "saida": saida, "frequencia": frequencia,
+        "resultado_final": resultado, "matriculas": [_descrever_matricula(m) for m in _cronologica(matriculas)],
+    }
 
 
 def _identificacao(aluno: Usuario) -> tuple[dict, list[str]]:
@@ -69,79 +102,72 @@ def _identificacao(aluno: Usuario) -> tuple[dict, list[str]]:
     return {"id": aluno.pk, "nome": aluno.nome_de_exibicao, "data_nascimento": aluno.data_nascimento}, faltantes
 
 
+def _fechado(item: Apuracao, campo: str):
+    return getattr(item, campo) if item.fechamento is not None else None
+
+
 def ficha_individual(*, aluno: Usuario, ano_letivo: AnoLetivo) -> dict:
     escola = Escola.objects.get()
-    matriculas = _matriculas(aluno=aluno, ano_letivo=ano_letivo)
+    matriculas = selectors.matriculas_do_aluno(aluno=aluno, ano_letivo=ano_letivo)
     if not matriculas:
-        raise Matricula.DoesNotExist
+        raise AlunoSemMatricula
     identificacao, faltantes = _identificacao(aluno)
-    saida = _saida(matriculas)
-    chamadas = {
-        t["chamada__disciplina_id"]: t
-        for t in Frequencia.objects.filter(matricula__aluno=aluno, chamada__turma__ano_letivo=ano_letivo)
-        .values("chamada__disciplina_id").annotate(aulas=Count("pk"), faltas=Count("pk", filter=Q(presente=False)))
-    }
-    disciplinas, frequencia = [], None
-    for item in _apuracoes_do_ano(aluno=aluno, ano_letivo=ano_letivo, matriculas=matriculas):
-        fechado = item.fechamento is not None
-        if not fechado and saida is None:
-            faltantes.append(_faltante(item))
-        if fechado:
-            frequencia = item.frequencia
+    ano = _ano_do_aluno(aluno=aluno, ano_letivo=ano_letivo, matriculas=matriculas)
+    chamadas = selectors.chamadas_por_disciplina(aluno=aluno, ano_letivo=ano_letivo)
+    disciplinas = []
+    for item in ano["itens"]:
         registro = chamadas.get(item.disciplina.pk, {})
         disciplinas.append({
             "disciplina": item.disciplina.nome,
-            "notas": item.notas if fechado else [],
-            "media_anual": item.media_anual if fechado else None,
-            "recuperacao": item.recuperacao if fechado else None,
-            "nota_final": item.nota_final if fechado else None,
-            "aulas": registro.get("aulas", 0),
-            "faltas": registro.get("faltas", 0),
-            "resultado": item.resultado if fechado else None,
-            "fechado_em": item.fechamento.fechado_em if fechado else None,
+            "notas": item.notas if item.fechamento is not None else [],
+            "media_anual": _fechado(item, "media_anual"),
+            "recuperacao": _fechado(item, "recuperacao"),
+            "nota_final": _fechado(item, "nota_final"),
+            "aulas": registro.get("aulas"),
+            "faltas": registro.get("faltas"),
+            "resultado": _fechado(item, "resultado"),
         })
     return {
         "escola": escola.nome,
         "aluno": identificacao,
         "ano": ano_letivo.ano,
-        "matriculas": [_descrever_matricula(m) for m in matriculas],
-        "saida": saida,
+        "matriculas": ano["matriculas"],
+        "saida": ano["saida"],
         "bimestres": fechamento_selectors.numeros_dos_bimestres(ano_letivo=ano_letivo),
         "disciplinas": disciplinas,
-        "frequencia": frequencia,
-        "resultado_final": None if saida else resultado_geral(resultados=[d["resultado"] for d in disciplinas]),
-        "faltantes": faltantes,
+        "frequencia": ano["frequencia"],
+        "resultado_final": ano["resultado_final"],
+        "faltantes": faltantes + ano["faltantes"],
     }
 
 
 def ata_de_resultados(*, turma: Turma) -> dict:
     escola = Escola.objects.get()
     disciplinas = list(fechamento_selectors.disciplinas_das_turmas(turmas=[turma]))
-    matriculas: dict[int, Matricula] = {}
-    for matricula in Matricula.objects.filter(turma=turma, aluno__perfil=Usuario.Perfil.ALUNO).select_related(
-        "aluno", "turma", "transferida_de__turma", "transferida_para__turma",
-    ):
-        atual = matriculas.get(matricula.aluno_id)
-        if atual is None or (matricula.inicio or date.min) > (atual.inicio or date.min):
-            matriculas[matricula.aluno_id] = matricula
-    cursando = [m.aluno for m in matriculas.values() if m.fim is None]
+    por_aluno: dict[int, list[Matricula]] = {}
+    for matricula in selectors.matriculas_da_turma(turma=turma):
+        por_aluno.setdefault(matricula.aluno_id, []).append(matricula)
+    matriculas = sorted(
+        (_final(lista) for lista in por_aluno.values()),
+        key=lambda m: (_ordem_alfabetica(m.aluno.nome_de_exibicao), m.aluno.pk),
+    )
+    cursando = [m.aluno for m in matriculas if m.fim is None]
     apuracoes = {
         (item.aluno.pk, item.disciplina.pk): item
         for item in apurar(pares=[(a, d, turma.ano_letivo) for a in cursando for d in disciplinas])
     }
     alunos, faltantes = [], []
-    for matricula in sorted(matriculas.values(), key=lambda m: (m.aluno.first_name, m.aluno.last_name, m.aluno.pk)):
+    for matricula in matriculas:
         resultados = []
         if matricula.fim is None:
             for disciplina in disciplinas:
                 item = apuracoes[(matricula.aluno_id, disciplina.pk)]
-                fechado = item.fechamento is not None
-                if not fechado:
+                if item.fechamento is None:
                     faltantes.append(f"{matricula.aluno.nome_de_exibicao} · {_faltante(item)}")
                 resultados.append({
                     "disciplina_id": disciplina.pk,
-                    "nota_final": item.nota_final if fechado else None,
-                    "resultado": item.resultado if fechado else None,
+                    "nota_final": _fechado(item, "nota_final"),
+                    "resultado": _fechado(item, "resultado"),
                 })
         alunos.append({
             "id": matricula.aluno_id,
@@ -153,6 +179,8 @@ def ata_de_resultados(*, turma: Turma) -> dict:
         })
     if not alunos:
         faltantes.append("Nenhum aluno matriculado na turma.")
+    if cursando and not disciplinas:
+        faltantes.append("Nenhuma disciplina vinculada à turma.")
     return {
         "escola": escola.nome,
         "turma": turma.nome,
@@ -167,30 +195,28 @@ def historico_escolar(*, aluno: Usuario, de: int | None = None, ate: int | None 
     escola = Escola.objects.get()
     identificacao, faltantes = _identificacao(aluno)
     por_ano: dict[AnoLetivo, list[Matricula]] = {}
-    for matricula in _matriculas(aluno=aluno):
+    for matricula in selectors.matriculas_do_aluno(aluno=aluno):
         ano = matricula.turma.ano_letivo
         if (de is None or ano.ano >= de) and (ate is None or ano.ano <= ate):
             por_ano.setdefault(ano, []).append(matricula)
     anos = []
-    for ano_letivo, matriculas in por_ano.items():
-        saida = _saida(matriculas)
-        disciplinas = []
-        for item in _apuracoes_do_ano(aluno=aluno, ano_letivo=ano_letivo, matriculas=matriculas):
-            fechado = item.fechamento is not None
-            if not fechado and saida is None:
-                faltantes.append(_faltante(item))
-            disciplinas.append({
-                "disciplina": item.disciplina.nome,
-                "nota_final": item.nota_final if fechado else None,
-                "frequencia": item.frequencia if fechado else None,
-                "resultado": item.resultado if fechado else None,
-            })
+    for ano_letivo in sorted(por_ano, key=lambda a: a.ano):
+        ano = _ano_do_aluno(aluno=aluno, ano_letivo=ano_letivo, matriculas=por_ano[ano_letivo])
+        faltantes += ano["faltantes"]
         anos.append({
             "ano": ano_letivo.ano,
-            "matriculas": [_descrever_matricula(m) for m in matriculas],
-            "saida": saida,
-            "disciplinas": disciplinas,
-            "resultado_final": None if saida else resultado_geral(resultados=[d["resultado"] for d in disciplinas]),
+            "matriculas": ano["matriculas"],
+            "saida": ano["saida"],
+            "frequencia": ano["frequencia"],
+            "disciplinas": [
+                {
+                    "disciplina": item.disciplina.nome,
+                    "nota_final": _fechado(item, "nota_final"),
+                    "resultado": _fechado(item, "resultado"),
+                }
+                for item in ano["itens"]
+            ],
+            "resultado_final": ano["resultado_final"],
         })
     if not anos:
         faltantes.append("Nenhum ano letivo cursado no Giz no período informado.")

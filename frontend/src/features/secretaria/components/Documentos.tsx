@@ -6,12 +6,11 @@ import { Link } from 'react-router'
 import { z } from 'zod'
 
 import { consultaAlunos, consultaAta, consultaFicha, consultaHistorico, consultaTurmas } from '../api/documentos'
-import type { Ata, Ficha, Historico, Matricula, Resultado } from '../types'
+import type { Ata, Ficha, Historico, Matricula, Resultado, Turma } from '../types'
 
 import './documentos.css'
 
 type Tipo = 'ficha' | 'ata' | 'historico'
-type Turma = { id: number; nome: string; ano: number }
 
 const nomeDoDocumento: Record<Tipo, string> = {
   ficha: 'Ficha individual',
@@ -26,7 +25,7 @@ const nomeResultado: Record<NonNullable<Resultado>, string> = {
 }
 const data = (valor: string | null) => valor ? valor.split('-').reverse().join('/') : '—'
 const decimal = (valor: string | null) => valor?.replace('.', ',') ?? '—'
-const resultado = (valor: Resultado) => valor ? nomeResultado[valor] : 'Não fechado'
+const resultado = (valor: Resultado, saida: string | null = null) => valor ? nomeResultado[valor] : saida ? '—' : 'Não fechado'
 
 export default function Documentos({ usuario, inicio }: { usuario: number; inicio: string }) {
   const [tipo, escolher] = useState<Tipo | ''>('')
@@ -210,9 +209,9 @@ function DocumentoFicha({ usuario, aluno, ano }: { usuario: number; aluno: strin
                 <td>{decimal(item.media_anual)}</td>
                 <td>{decimal(item.recuperacao)}</td>
                 <td>{decimal(item.nota_final)}</td>
-                <td>{item.aulas}</td>
-                <td>{item.faltas}</td>
-                <td>{resultado(item.resultado)}</td>
+                <td>{item.aulas ?? '—'}</td>
+                <td>{item.faltas ?? '—'}</td>
+                <td>{resultado(item.resultado, ficha.saida)}</td>
               </tr>
             ))}
           </tbody>
@@ -283,7 +282,6 @@ function DocumentoHistorico({ usuario, aluno, periodo }: { usuario: number; alun
                 <tr>
                   <th scope="col">Disciplina</th>
                   <th scope="col">Nota final</th>
-                  <th scope="col">Frequência</th>
                   <th scope="col">Resultado</th>
                 </tr>
               </thead>
@@ -292,13 +290,13 @@ function DocumentoHistorico({ usuario, aluno, periodo }: { usuario: number; alun
                   <tr key={disciplina.disciplina}>
                     <th scope="row">{disciplina.disciplina}</th>
                     <td>{decimal(disciplina.nota_final)}</td>
-                    <td>{disciplina.frequencia ? `${decimal(disciplina.frequencia)}%` : '—'}</td>
-                    <td>{resultado(disciplina.resultado)}</td>
+                    <td>{resultado(disciplina.resultado, item.saida)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p>Frequência anual {item.frequencia ? `${decimal(item.frequencia)}%` : '—'}</p>
           <p>Resultado do ano <strong>{item.saida ? `Saída em ${data(item.saida)}` : resultado(item.resultado_final)}</strong></p>
         </section>
       ))}

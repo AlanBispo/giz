@@ -218,3 +218,55 @@ class DocumentosDaSecretariaTest(TestCase):
     def test_escola_nao_cadastrada_retorna_404(self) -> None:
         Escola.objects.all().delete()
         self.assertEqual(self.api.get(self.ata).status_code, 404)
+        self.assertEqual(self._ficha("Ana").status_code, 404)
+        self.assertEqual(self._historico("Ana").status_code, 404)
+
+    def test_anonimo_nao_acessa_ficha_nem_historico(self) -> None:
+        self.api.logout()
+        self.assertEqual(self._ficha("Ana").status_code, 403)
+        self.assertEqual(self._historico("Ana").status_code, 403)
+
+    def test_turma_sem_disciplinas_indica_faltante(self) -> None:
+        vazia = Turma.objects.create(ano_letivo=self.ano, nome="8º A")
+        aluno = Usuario.objects.create_user(username="ivo", first_name="Ivo", data_nascimento=date(2013, 1, 1))
+        Matricula.objects.create(aluno=aluno, turma=vazia)
+        ata = self.api.get(reverse("ata-de-resultados", args=[vazia.pk])).json()
+        self.assertEqual(ata["faltantes"], ["Nenhuma disciplina vinculada à turma."])
+        ficha = self.api.get(reverse("ficha-individual", args=[aluno.pk, 2027])).json()
+        self.assertEqual(ficha["faltantes"], ["2027 · Nenhuma disciplina vinculada à turma do aluno."])
+        self.assertIsNone(ficha["resultado_final"])
+
+    def test_disciplina_so_da_turma_de_origem_nao_bloqueia_a_emissao(self) -> None:
+        artes = Disciplina.objects.create(nome="Artes")
+        VinculoDocente.objects.create(professor=self.professor, turma=self.turma, disciplina=artes)
+        self._fechar()
+        ficha = self._ficha("Eva").json()
+        self.assertEqual(ficha["faltantes"], [])
+        self.assertEqual([d["disciplina"] for d in ficha["disciplinas"]], ["Matemática"])
+        self.assertEqual(ficha["resultado_final"], "aprovado")
+        self.assertIn("2027 · Artes: resultado não fechado. Sem nota no 1º bimestre. Sem nota no 2º bimestre.", self._ficha("Ana").json()["faltantes"])
+
+    def test_ata_ordena_alfabeticamente_com_acentos_e_minusculas(self) -> None:
+        for nome in ("Álvaro", "bruna", "Zeca"):
+            aluno = Usuario.objects.create_user(username=nome.lower(), first_name=nome)
+            Matricula.objects.create(aluno=aluno, turma=self.turma)
+        nomes = [a["nome"] for a in self.api.get(self.ata).json()["alunos"]]
+        self.assertEqual(nomes, ["Álvaro", "Ana", "Beto", "bruna", "Caio", "Eva", "Zeca"])
+
+    def test_historico_mostra_a_frequencia_uma_vez_por_ano(self) -> None:
+        self._fechar()
+        ano = self._historico("Ana").json()["anos"][0]
+        self.assertEqual(ano["frequencia"], "75.0")
+        self.assertNotIn("frequencia", ano["disciplinas"][0])
+
+    def test_matricula_aberta_sem_inicio_nao_vira_saida(self) -> None:
+        aluno = Usuario.objects.create_user(username="rui", first_name="Rui", data_nascimento=date(2014, 1, 1))
+        Matricula.objects.create(aluno=aluno, turma=self.turma, inicio=date(2027, 2, 1), fim=date(2027, 4, 1))
+        Matricula.objects.create(aluno=aluno, turma=self.destino)
+        ficha = self.api.get(reverse("ficha-individual", args=[aluno.pk, 2027])).json()
+        self.assertIsNone(ficha["saida"])
+        self.assertTrue(ficha["faltantes"])
+
+    def test_ficha_sem_chamada_nao_mostra_zero_aulas(self) -> None:
+        disciplina = self._ficha("Beto").json()["disciplinas"][0]
+        self.assertEqual((disciplina["aulas"], disciplina["faltas"]), (None, None))

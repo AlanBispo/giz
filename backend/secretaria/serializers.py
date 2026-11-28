@@ -30,10 +30,9 @@ class DisciplinaDaFichaSerializer(serializers.Serializer):
     media_anual = _decimal()
     recuperacao = _decimal(2)
     nota_final = _decimal()
-    aulas = serializers.IntegerField()
-    faltas = serializers.IntegerField()
+    aulas = serializers.IntegerField(allow_null=True)
+    faltas = serializers.IntegerField(allow_null=True)
     resultado = serializers.CharField(allow_null=True)
-    fechado_em = serializers.DateTimeField(allow_null=True)
 
 
 class FichaIndividualSerializer(serializers.Serializer):
@@ -80,7 +79,6 @@ class AtaSerializer(serializers.Serializer):
 class DisciplinaDoHistoricoSerializer(serializers.Serializer):
     disciplina = serializers.CharField()
     nota_final = _decimal()
-    frequencia = _decimal()
     resultado = serializers.CharField(allow_null=True)
 
 
@@ -88,6 +86,7 @@ class AnoDoHistoricoSerializer(serializers.Serializer):
     ano = serializers.IntegerField()
     matriculas = MatriculaSerializer(many=True)
     saida = serializers.DateField(allow_null=True)
+    frequencia = _decimal()
     disciplinas = DisciplinaDoHistoricoSerializer(many=True)
     resultado_final = serializers.CharField(allow_null=True)
 
