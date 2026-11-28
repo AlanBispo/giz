@@ -141,6 +141,13 @@ O aluno entrega uma vez até o fim do dia informado, no horário de São Paulo. 
 o professor abre a resposta e usa o lançamento existente. O aluno acompanha a entrega e consulta
 a nota em **Atividades e provas** e em **Meu boletim**.
 
+## Gerenciar acessos de responsáveis
+
+Em **Vínculos de responsáveis**, a diretoria cadastra a conta individual e, após conferir o
+prontuário e a documentação, registra o vínculo. A diretoria pode restringir áreas conforme
+uma decisão judicial, encerrar o vínculo individual ou registrar o fundamento da continuidade
+após a maioridade. O responsável consulta somente as áreas permitidas em **Acompanhamento escolar**.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

@@ -1,0 +1,25 @@
+.tabela-boletim {
+  overflow-x: auto;
+}
+
+.tabela-boletim table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-boletim th,
+.tabela-boletim td {
+  padding: 0.625rem;
+  border-bottom: 1px solid #c9d9ce;
+  vertical-align: top;
+}
+
+.tabela-boletim thead th {
+  background: #f1f6f2;
+}
+
+.tabela-boletim small {
+  display: block;
+  font-weight: 400;
+}
