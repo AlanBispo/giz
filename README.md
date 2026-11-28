@@ -98,6 +98,12 @@ O aluno consulta **Minhas notas**, enquanto coordenação e diretoria consultam 
 
 O aluno abre **Meu boletim** para ver as próprias notas por disciplina e bimestre. Coordenação e diretoria abrem **Boletim por turma** e escolhem uma turma. O boletim soma as notas lançadas de atividades e da prova. Quando a diretoria altera a média mínima, o boletim recalcula a situação com a regra vigente e preserva as notas lançadas.
 
+## Registrar e consultar frequência
+
+No perfil **Professor**, abra **Chamada**, selecione a turma e a disciplina e informe a data. Marque **Presente** ou **Falta** para cada aluno que quiser registrar. Para corrigir, abra a mesma chamada e altere a situação. Alunos sem marcação ficam sem registro.
+
+Alunos veem suas próprias faltas em **Minhas faltas**. Coordenação e diretoria consultam as marcações em **Frequência por turma**.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

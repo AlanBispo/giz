@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "atividades",
     "notas",
     "boletim",
+    "frequencia",
 ]
 
 MIDDLEWARE = [
