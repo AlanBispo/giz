@@ -161,6 +161,22 @@ Abra o boletim individual e selecione **Imprimir boletim**. Na gestão, escolha 
 e um aluno. O documento imprime as mesmas notas da consulta, com as turmas e os períodos de
 matrícula identificados, e oculta os controles na prévia do navegador.
 
+## Recuperação e fechamento anual
+
+A média anual de cada disciplina é a média simples das notas bimestrais, com uma casa decimal
+(0,05 arredonda para cima). Um bimestre sem nota deixa a disciplina pendente, enquanto zero conta
+como nota. Em **Recuperação**, o professor registra a nota de quem ficou abaixo da média mínima nas
+turmas e disciplinas em que atua. A nota final passa a ser (média anual + recuperação) ÷ 2, sem
+ficar abaixo da média anual. Enquanto a recuperação não é registrada, a disciplina fica pendente.
+Frequência abaixo de 75% das chamadas registradas no ano reprova. Após uma transferência, contam as
+notas de todas as turmas do ano. Um bimestre com notas em duas turmas fica pendente para conferência.
+
+Em **Resultado anual**, coordenação e diretoria escolhem uma turma e conferem a apuração, as
+recuperações e as pendências. A diretoria fecha os resultados sem pendência. O fechamento guarda as
+notas, a regra, o autor e a data, não se repete e não muda com alterações posteriores nas regras.
+O aluno consulta o próprio resultado, e o responsável o vê em **Acompanhamento escolar** quando o
+boletim e a frequência estão liberados.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

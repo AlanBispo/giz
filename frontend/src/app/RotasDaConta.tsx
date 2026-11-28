@@ -17,6 +17,7 @@ const GestaoResponsaveis = lazy(() => import('../features/responsaveis/component
 const Boletim = lazy(() => import('../features/boletim/components/Boletim'))
 const Avisos = lazy(() => import('../features/avisos/components/Avisos'))
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
+const ResultadoAnual = lazy(() => import('../features/fechamento/components/ResultadoAnual'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
 
 export function RotasDaConta() {
@@ -45,6 +46,8 @@ export function RotasDaConta() {
   const podeVerAtividades = usuario?.perfil === 'professor' || usuario?.perfil === 'aluno'
   const podeConsultarNotas = podeGerir || usuario?.perfil === 'aluno'
   const podeVerAvisos = podeConsultarNotas || responsavel
+  const professor = usuario?.perfil === 'professor'
+  const podeVerResultado = podeConsultarNotas || professor
   const modoFrequencia = usuario?.perfil === 'professor' ? 'chamada' : podeGerir ? 'turma' : 'faltas'
 
   return (
@@ -65,6 +68,12 @@ export function RotasDaConta() {
       <Route path="boletim" element={usuario && podeConsultarNotas
         ? <Suspense fallback={<p role="status">Carregando boletim…</p>}>
           <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
+      <Route path="resultado-anual" element={usuario && podeVerResultado
+        ? <Suspense fallback={<p role="status">Carregando resultado anual…</p>}>
+          <ResultadoAnual key={usuario.id} usuario={usuario.id} diretoria={diretoria} inicio={destino}
+            modo={professor ? 'professor' : podeGerir ? 'gestao' : 'aluno'} />
         </Suspense>
         : <Navigate to={destino} replace />} />
       <Route path="acompanhamento" element={usuario && responsavel
@@ -110,6 +119,7 @@ export function RotasDaConta() {
                 {podeVerAtividades && <p><Link to="/materiais">Materiais de apoio</Link></p>}
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
+                {podeVerResultado && <p><Link to="/resultado-anual">{professor ? 'Recuperação' : 'Resultado anual'}</Link></p>}
                 {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
                 {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}
                 {podeVerAvisos && <p><Link to="/avisos">Avisos escolares</Link></p>}

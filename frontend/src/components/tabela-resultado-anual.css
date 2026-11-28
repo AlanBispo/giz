@@ -1,0 +1,25 @@
+.tabela-resultado-anual {
+  overflow-x: auto;
+}
+
+.tabela-resultado-anual table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-resultado-anual th,
+.tabela-resultado-anual td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #c9d9ce;
+  vertical-align: top;
+}
+
+.tabela-resultado-anual thead th {
+  background: #f1f6f2;
+}
+
+.tabela-resultado-anual small {
+  display: block;
+  font-weight: 400;
+}
