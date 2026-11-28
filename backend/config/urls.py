@@ -17,4 +17,5 @@ urlpatterns = [
     path("api/notas/", include("notas.urls")),
     path("api/boletim/", include("boletim.urls")),
     path("api/frequencia/", include("frequencia.urls")),
+    path("api/materiais/", include("materiais.urls")),
 ]

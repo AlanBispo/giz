@@ -1,0 +1,68 @@
+main:has(.area-materiais) {
+  max-width: 52rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.area-materiais h1 {
+  margin: 0.75rem 0 1rem;
+}
+
+.area-materiais a {
+  color: #224b37;
+}
+
+.formulario-material {
+  margin-block: 1rem;
+}
+
+.formulario-material h2,
+.formulario-material p {
+  margin: 0;
+}
+
+.formulario-material select,
+.formulario-material textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  padding: 0.625rem;
+  border: 1px solid #6a8475;
+  border-radius: 0.375rem;
+}
+
+.acoes-materiais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.lista-materiais {
+  list-style: none;
+  padding: 0;
+}
+
+.lista-materiais li {
+  padding: 1rem 0;
+  border-bottom: 1px solid #c9d9ce;
+}
+
+.lista-materiais h2,
+.lista-materiais p {
+  margin: 0 0 0.5rem;
+}
+
+.lista-materiais button {
+  margin-inline-start: 1rem;
+}
+
+.lista-materiais h2,
+.lista-materiais p,
+.formulario-material p {
+  overflow-wrap: anywhere;
+}
+
+.descricao-material {
+  white-space: pre-wrap;
+}
