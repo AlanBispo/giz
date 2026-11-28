@@ -15,6 +15,7 @@ import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
 const Acompanhamento = lazy(() => import('../features/responsaveis/components/Acompanhamento'))
 const GestaoResponsaveis = lazy(() => import('../features/responsaveis/components/GestaoResponsaveis'))
+const Avisos = lazy(() => import('../features/avisos/components/Avisos'))
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
 
@@ -43,6 +44,7 @@ export function RotasDaConta() {
   const podeGerir = diretoria || usuario?.perfil === 'coordenacao'
   const podeVerAtividades = usuario?.perfil === 'professor' || usuario?.perfil === 'aluno'
   const podeConsultarNotas = podeGerir || usuario?.perfil === 'aluno'
+  const podeVerAvisos = podeConsultarNotas || responsavel
   const modoFrequencia = usuario?.perfil === 'professor' ? 'chamada' : podeGerir ? 'turma' : 'faltas'
 
   return (
@@ -71,6 +73,11 @@ export function RotasDaConta() {
       <Route path="vinculos-responsaveis" element={usuario && diretoria
         ? <Suspense fallback={<p role="status">Carregando vínculos…</p>}>
           <GestaoResponsaveis key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
+      <Route path="avisos/:avisoId?" element={usuario && podeVerAvisos
+        ? <Suspense fallback={<p role="status">Carregando avisos…</p>}>
+          <Avisos key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         </Suspense>
         : <Navigate to={destino} replace />} />
       <Route path="calendario" element={usuario && !responsavel
@@ -103,6 +110,7 @@ export function RotasDaConta() {
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
                 {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
                 {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}
+                {podeVerAvisos && <p><Link to="/avisos">Avisos escolares</Link></p>}
                 {!responsavel && <p><Link to="/calendario">Calendário escolar</Link></p>}
                 {(podeGerir || usuario.perfil === 'professor') && <p><Link to="/diario">Diário de classe</Link></p>}
                 {!responsavel && <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'

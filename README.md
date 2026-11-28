@@ -148,6 +148,13 @@ prontuário e a documentação, registra o vínculo. A diretoria pode restringir
 uma decisão judicial, encerrar o vínculo individual ou registrar o fundamento da continuidade
 após a maioridade. O responsável consulta somente as áreas permitidas em **Acompanhamento escolar**.
 
+## Publicar avisos escolares
+
+Em **Avisos escolares**, coordenação e diretoria publicam avisos para toda a escola ou para
+turmas selecionadas. A lista mostra a data e o público. Um aviso com data futura fica disponível
+na data indicada. Alunos e responsáveis consultam os
+avisos disponíveis conforme a turma, a vigência do vínculo e as áreas autorizadas.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

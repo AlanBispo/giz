@@ -7,6 +7,7 @@ class Area(models.TextChoices):
     NOTAS = "notas", "Notas"
     FREQUENCIA = "frequencia", "Frequência"
     ATIVIDADES = "atividades", "Atividades e entregas"
+    AVISOS = "avisos", "Avisos"
 
 
 class VinculoResponsavel(models.Model):
