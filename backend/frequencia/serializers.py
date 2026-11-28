@@ -24,6 +24,7 @@ class AlunoChamadaSerializer(serializers.Serializer):
 class ChamadaSerializer(serializers.Serializer):
     versao = serializers.IntegerField()
     alunos = AlunoChamadaSerializer(many=True)
+    aula_cancelada = serializers.BooleanField()
 
 
 class FaltaSerializer(serializers.Serializer):

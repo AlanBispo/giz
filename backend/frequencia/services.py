@@ -4,6 +4,7 @@ from typing import TypedDict
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
+from calendario.selectors import aula_prevista
 from escolas.models import Matricula, VinculoDocente
 
 from .models import Chamada, Frequencia
@@ -18,6 +19,7 @@ class Marcacao(TypedDict):
 class FolhaDeChamada(TypedDict):
     versao: int
     alunos: list[Matricula]
+    aula_cancelada: bool
 
 
 class ChamadaDesatualizada(Exception):
@@ -29,7 +31,7 @@ def _validar_data(*, vinculo: VinculoDocente, data: date) -> None:
         raise ValidationError({"data": "Escolha uma data no ano letivo da turma."})
 
 
-def _montar_folha(*, vinculo: VinculoDocente, data: date) -> FolhaDeChamada:
+def _montar_folha(*, vinculo: VinculoDocente, data: date, aula_cancelada: bool = False) -> FolhaDeChamada:
     alunos = list(alunos_da_chamada(turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data))
     if alunos:
         versao = alunos[0].versao_chamada
@@ -38,12 +40,15 @@ def _montar_folha(*, vinculo: VinculoDocente, data: date) -> FolhaDeChamada:
             turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data,
         ).values_list("versao", flat=True).first()
     versao = versao or 0
-    return {"versao": versao, "alunos": alunos}
+    return {"versao": versao, "alunos": alunos, "aula_cancelada": aula_cancelada}
 
 
 def consultar_chamada(*, vinculo: VinculoDocente, data: date) -> FolhaDeChamada:
     _validar_data(vinculo=vinculo, data=data)
-    return _montar_folha(vinculo=vinculo, data=data)
+    cancelada = aula_prevista(
+        turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data,
+    ).filter(cancelada=True).exists()
+    return _montar_folha(vinculo=vinculo, data=data, aula_cancelada=cancelada)
 
 
 @transaction.atomic
@@ -51,6 +56,12 @@ def salvar_chamada(
     *, vinculo: VinculoDocente, data: date, versao: int, marcacoes: list[Marcacao],
 ) -> FolhaDeChamada:
     _validar_data(vinculo=vinculo, data=data)
+    cancelada = aula_prevista(
+        turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data,
+    ).select_for_update().values_list("cancelada", flat=True).first()
+    if cancelada:
+        raise ValidationError({"data": "A aula foi cancelada. As marcações anteriores ficam disponíveis para consulta."})
+
     chamada, _ = Chamada.objects.select_for_update().get_or_create(
         turma=vinculo.turma, disciplina=vinculo.disciplina, data=data,
     )

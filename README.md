@@ -117,6 +117,17 @@ disciplina em que foram registradas. O aluno consulta as notas e a frequência d
 **Meu boletim**. Se já houver chamada registrada para o aluno na origem, escolha uma vigência
 posterior à marcação mais recente.
 
+## Consultar o calendário escolar
+
+Em **Calendário escolar**, coordenação e diretoria cadastram dias letivos, eventos gerais ou por
+turma e aulas previstas por turma, disciplina e data. A opção **Cancelar ou remarcar** dispensa
+a chamada na data original. Quando a gestão informa uma reposição, ela aparece no calendário
+da mesma turma como uma nova aula prevista. As marcações anteriores da aula cancelada ficam
+disponíveis na chamada para consulta.
+
+Alunos consultam os eventos gerais do seu ano letivo e as datas das turmas em que estão
+matriculados na data do item. Professores consultam o calendário das turmas em que atuam.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:
