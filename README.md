@@ -155,6 +155,12 @@ turmas selecionadas. A lista mostra a data e o público. Um aviso com data futur
 na data indicada. Alunos e responsáveis consultam os
 avisos disponíveis conforme a turma, a vigência do vínculo e as áreas autorizadas.
 
+## Imprimir o boletim
+
+Abra o boletim individual e selecione **Imprimir boletim**. Na gestão, escolha primeiro uma turma
+e um aluno. O documento imprime as mesmas notas da consulta, com as turmas e os períodos de
+matrícula identificados, e oculta os controles na prévia do navegador.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

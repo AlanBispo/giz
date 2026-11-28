@@ -18,7 +18,21 @@ class LinhaBoletimSerializer(serializers.Serializer):
     situacao = serializers.CharField()
 
 
+class TurmaBoletimSerializer(serializers.Serializer):
+    nome = serializers.CharField()
+    ano = serializers.IntegerField(source="ano_letivo.ano")
+
+
+class AlunoBoletimSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    nome = serializers.CharField(source="nome_de_exibicao")
+    email = serializers.EmailField()
+
+
 class BoletimSerializer(serializers.Serializer):
+    escola = serializers.CharField()
+    aluno = serializers.CharField(required=False)
+    turmas = TurmaBoletimSerializer(many=True, required=False)
     media_minima = serializers.DecimalField(max_digits=5, decimal_places=2)
     linhas = LinhaBoletimSerializer(many=True)
     frequencia = FrequenciaAlunoSerializer(many=True, required=False)

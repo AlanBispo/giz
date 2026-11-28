@@ -114,7 +114,26 @@ class BoletimTest(TestCase):
         self.api.force_login(self.aluno_sem_nota)
         resposta = self.api.get(self.rota_aluno)
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.json(), {"media_minima": "5.00", "linhas": [], "frequencia": []})
+        self.assertEqual(resposta.json(), {
+            "escola": "Escola Giz", "aluno": "sem-nota", "turmas": [{"nome": "7º B", "ano": 2027}],
+            "media_minima": "5.00", "linhas": [], "frequencia": [],
+        })
+
+    def test_gestao_seleciona_aluno_da_turma_e_consulta_mesmo_boletim_individual(self) -> None:
+        lista = reverse("boletim-alunos-da-turma", args=[self.turma.pk])
+        rota = reverse("boletim-individual-da-gestao", args=[self.turma.pk, self.aluno.pk])
+        fora_da_turma = reverse("boletim-individual-da-gestao", args=[self.turma.pk, self.aluno_sem_nota.pk])
+        self.api.force_login(self.aluno)
+        esperado = self.api.get(self.rota_aluno).json()
+        self.assertEqual(self.api.get(lista).status_code, 403)
+        self.assertEqual(self.api.get(rota).status_code, 403)
+        self.assertEqual((esperado["escola"], esperado["aluno"]), ("Escola Giz", "Alex"))
+        self.assertEqual({turma["nome"] for turma in esperado["turmas"]}, {"7º A", "7º B"})
+        for perfil in (self.coordenacao, self.diretoria):
+            self.api.force_login(perfil)
+            self.assertEqual({aluno["id"] for aluno in self.api.get(lista).json()}, {self.aluno.pk, self.colega.pk})
+            self.assertEqual(self.api.get(rota).json(), esperado)
+            self.assertEqual(self.api.get(fora_da_turma).status_code, 404)
 
     def test_mudanca_nas_regras_atualiza_a_situacao_e_preserva_notas(self) -> None:
         self.api.force_login(self.diretoria)

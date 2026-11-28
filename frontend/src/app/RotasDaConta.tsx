@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router'
 
 import { Atividades } from '../features/atividades/components/Atividades'
-import { Boletim } from '../features/boletim/components/Boletim'
 import { Inicio } from '../features/contas/components/Inicio'
 import { Login } from '../features/contas/components/Login'
 import { useSessao } from '../features/contas/hooks/useSessao'
@@ -15,6 +14,7 @@ import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
 const Acompanhamento = lazy(() => import('../features/responsaveis/components/Acompanhamento'))
 const GestaoResponsaveis = lazy(() => import('../features/responsaveis/components/GestaoResponsaveis'))
+const Boletim = lazy(() => import('../features/boletim/components/Boletim'))
 const Avisos = lazy(() => import('../features/avisos/components/Avisos'))
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
@@ -63,7 +63,9 @@ export function RotasDaConta() {
         ? <ConsultaNotas key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         : <Navigate to={destino} replace />} />
       <Route path="boletim" element={usuario && podeConsultarNotas
-        ? <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
+        ? <Suspense fallback={<p role="status">Carregando boletim…</p>}>
+          <Boletim key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
+        </Suspense>
         : <Navigate to={destino} replace />} />
       <Route path="acompanhamento" element={usuario && responsavel
         ? <Suspense fallback={<p role="status">Carregando acompanhamento…</p>}>

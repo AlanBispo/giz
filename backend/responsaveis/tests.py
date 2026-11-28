@@ -87,6 +87,8 @@ class ResponsaveisTest(TestCase):
         self.assertEqual(len(sessao.get(reverse("responsaveis-alunos")).json()), 2)
         dados = sessao.get(self.acesso).json()
         self.assertEqual(dados["boletim"]["linhas"][0]["nota"], "0.00")
+        self.assertEqual(dados["boletim"]["escola"], "Escola")
+        self.assertEqual(dados["boletim"]["aluno"], self.aluno.nome_de_exibicao)
         self.assertNotIn("frequencia", dados["boletim"])
         self.assertEqual(dados["notas"][0]["valor"], "0.00")
         self.assertFalse(dados["frequencia"][0]["presente"])

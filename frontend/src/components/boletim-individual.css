@@ -23,3 +23,63 @@
   display: block;
   font-weight: 400;
 }
+
+@page boletim {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body:has(.boletim-impressao) {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+  }
+
+  body:has(.boletim-impressao) *:not(.boletim-impressao, .boletim-impressao *, :has(.boletim-impressao)) {
+    display: none !important;
+  }
+
+  body:has(.boletim-impressao) main {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .boletim-impressao {
+    page: boletim;
+    font-size: 10pt;
+    overflow-wrap: anywhere;
+  }
+
+  .cabecalho-boletim,
+  .boletim-impressao tr {
+    break-inside: avoid;
+  }
+
+  .boletim-impressao h3 {
+    break-after: avoid;
+  }
+
+  .boletim-impressao .tabela-boletim {
+    overflow: visible;
+  }
+
+  .boletim-impressao thead {
+    display: table-header-group;
+  }
+
+  .boletim-impressao th,
+  .boletim-impressao td {
+    padding: 2mm;
+    border-color: #999;
+  }
+}
