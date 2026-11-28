@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "responsaveis",
     "avisos",
     "fechamento",
+    "secretaria",
 ]
 
 MIDDLEWARE = [
