@@ -15,6 +15,8 @@ def totais_por_bimestre(*, usuario: Usuario, turma: Turma | None) -> QuerySet:
         notas.values(
             "matricula_id",
             turma=F("matricula__turma__nome"),
+            inicio=F("matricula__inicio"),
+            fim=F("matricula__fim"),
             ano=F("publicacao__bimestre__ano_letivo__ano"),
             disciplina=F("publicacao__disciplina__nome"),
             bimestre=F("publicacao__bimestre__numero"),

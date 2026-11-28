@@ -1,6 +1,6 @@
 from django.db import models
 
-from escolas.models import Bimestre, Disciplina, Turma
+from escolas.models import Bimestre, Disciplina, Turma, data_local_da_publicacao
 
 
 class Publicacao(models.Model):
@@ -14,6 +14,7 @@ class Publicacao(models.Model):
     titulo = models.CharField(max_length=150)
     descricao = models.TextField(blank=True)
     data = models.DateField()
+    publicada_em = models.DateField(default=data_local_da_publicacao, editable=False, null=True)
     tipo = models.CharField(max_length=9, choices=Tipo.choices)
     valor = models.DecimalField(max_digits=5, decimal_places=2)
     versao = models.PositiveIntegerField(default=1, editable=False)

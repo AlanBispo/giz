@@ -1,8 +1,12 @@
+from datetime import date
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import DateField, ExpressionWrapper, F, OuterRef, Q, Value
+from django.utils import timezone
 
 
 class Escola(models.Model):
@@ -108,12 +112,48 @@ class VinculoDocente(models.Model):
         ]
 
 
+def data_local_da_publicacao() -> date:
+    return timezone.localdate(timezone=ZoneInfo("America/Sao_Paulo"))
+
+
+class MatriculaQuerySet(models.QuerySet):
+    def vigentes_em(self, *, data: date | F | OuterRef) -> "MatriculaQuerySet":
+        return self.filter(
+            Q(inicio__isnull=True) | Q(inicio__lte=data),
+            Q(fim__isnull=True) | Q(fim__gt=data),
+        )
+
+    def para_publicacao(self, *, data: OuterRef | Value) -> "MatriculaQuerySet":
+        data_publicacao = ExpressionWrapper(data, output_field=DateField())
+        return self.alias(data_publicacao=data_publicacao).filter(
+            Q(inicio__isnull=True) | Q(inicio__lte=data),
+            Q(data_publicacao__isnull=True) | Q(fim__isnull=True) | Q(fim__gt=data),
+        )
+
+
 class Matricula(models.Model):
     aluno = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     turma = models.ForeignKey(Turma, on_delete=models.PROTECT)
+    inicio = models.DateField(null=True, blank=True)
+    fim = models.DateField(null=True, blank=True)
+    transferida_de = models.OneToOneField(
+        "self", on_delete=models.PROTECT, null=True, editable=False, related_name="transferida_para",
+    )
+
+    objects = MatriculaQuerySet.as_manager()
 
     class Meta:
         ordering = ["pk"]
         constraints = [
-            models.UniqueConstraint(fields=["aluno", "turma"], name="matricula_unica_por_turma"),
+            models.UniqueConstraint(
+                fields=["aluno", "turma"], condition=Q(inicio__isnull=True),
+                name="matricula_inicial_unica_por_turma",
+            ),
+            models.UniqueConstraint(
+                fields=["aluno", "turma", "inicio"], name="matricula_unica_por_inicio",
+            ),
+            models.CheckConstraint(
+                condition=Q(inicio__isnull=True) | Q(fim__isnull=True) | Q(inicio__lt=F("fim")),
+                name="matricula_periodo_valido",
+            ),
         ]

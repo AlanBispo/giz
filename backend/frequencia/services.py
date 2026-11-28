@@ -31,7 +31,13 @@ def _validar_data(*, vinculo: VinculoDocente, data: date) -> None:
 
 def _montar_folha(*, vinculo: VinculoDocente, data: date) -> FolhaDeChamada:
     alunos = list(alunos_da_chamada(turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data))
-    versao = (alunos[0].versao_chamada or 0) if alunos else 0
+    if alunos:
+        versao = alunos[0].versao_chamada
+    else:
+        versao = Chamada.objects.filter(
+            turma_id=vinculo.turma_id, disciplina_id=vinculo.disciplina_id, data=data,
+        ).values_list("versao", flat=True).first()
+    versao = versao or 0
     return {"versao": versao, "alunos": alunos}
 
 
@@ -54,8 +60,13 @@ def salvar_chamada(
     matriculas = {marcacao["matricula"] for marcacao in marcacoes}
     if len(matriculas) != len(marcacoes):
         raise ValidationError({"marcacoes": "Informe uma marcação por aluno."})
-    if Matricula.objects.filter(pk__in=matriculas, turma_id=vinculo.turma_id).count() != len(matriculas):
-        raise ValidationError({"marcacoes": "Selecione apenas alunos matriculados nesta turma."})
+    vigentes = Matricula.objects.select_for_update().filter(
+        pk__in=matriculas, turma_id=vinculo.turma_id,
+    ).vigentes_em(data=data)
+    if len(vigentes) != len(matriculas):
+        raise ValidationError({
+            "marcacoes": "Há alunos fora da turma nesta data. Reabra a chamada para atualizar a lista."
+        })
 
     Frequencia.objects.bulk_create(
         [Frequencia(chamada=chamada, matricula_id=item["matricula"], presente=item["presente"]) for item in marcacoes],

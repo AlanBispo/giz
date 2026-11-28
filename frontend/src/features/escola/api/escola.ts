@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { enviarJson, obterJson } from '../../../lib/http'
 
 const registrosSchema = z.array(z.object({ id: z.number().int() })
-  .catchall(z.union([z.string(), z.number()])))
+  .catchall(z.union([z.string(), z.number()]).nullable()))
 
 export type Registro = z.infer<typeof registrosSchema>[number]
 
@@ -36,6 +36,10 @@ export function consultaCadastro(recurso: Recurso) {
 
 export async function cadastrar(recurso: Recurso, dados: Record<string, string>): Promise<void> {
   await enviarJson(`/api/escola/${recurso}/`, 'POST', dados)
+}
+
+export async function transferirAluno(dados: { origem: string; destino: string; vigencia: string }): Promise<void> {
+  await enviarJson('/api/escola/transferencias/', 'POST', dados)
 }
 
 export const consultaRegras = queryOptions({

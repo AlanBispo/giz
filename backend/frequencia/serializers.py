@@ -33,7 +33,10 @@ class FaltaSerializer(serializers.Serializer):
     data = serializers.DateField(source="chamada.data")
 
 
-class FrequenciaTurmaSerializer(FaltaSerializer):
+class FrequenciaAlunoSerializer(FaltaSerializer):
+    presente = serializers.BooleanField()
+
+
+class FrequenciaTurmaSerializer(FrequenciaAlunoSerializer):
     matricula = serializers.IntegerField(source="matricula_id")
     aluno = serializers.CharField(source="matricula.aluno.nome_de_exibicao")
-    presente = serializers.BooleanField()

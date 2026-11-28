@@ -6,10 +6,9 @@ from django.db import transaction
 
 from atividades.selectors import bloquear_publicacao_docente
 from contas.models import Usuario
-from escolas.models import Matricula
 
 from .models import Nota
-from .selectors import Lancamento, montar_lancamento
+from .selectors import Lancamento, matriculas_para_lancamento, montar_lancamento
 
 
 class NotaInformada(TypedDict):
@@ -38,7 +37,8 @@ def salvar_lancamento(
     matriculas = {nota["matricula"] for nota in notas}
     if len(matriculas) != len(notas):
         raise ValidationError({"notas": "Informe apenas uma nota para cada aluno."})
-    if Matricula.objects.filter(pk__in=matriculas, turma_id=publicacao.turma_id).count() != len(matriculas):
+    vigentes = matriculas_para_lancamento(publicacao=publicacao).select_for_update().filter(pk__in=matriculas)
+    if len(vigentes) != len(matriculas):
         raise ValidationError({"notas": "Selecione apenas alunos matriculados nesta turma."})
     if any(not Decimal("0.00") <= nota["valor"] <= publicacao.valor for nota in notas):
         maximo = str(publicacao.valor).replace(".", ",")

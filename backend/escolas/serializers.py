@@ -66,8 +66,17 @@ class VinculoDocenteSerializer(serializers.ModelSerializer):
 
 class MatriculaSerializer(serializers.ModelSerializer):
     nome_aluno = serializers.CharField(source="aluno.nome_de_exibicao", read_only=True)
+    email_aluno = serializers.EmailField(source="aluno.email", read_only=True)
     nome_turma = serializers.StringRelatedField(source="turma")
 
     class Meta:
         model = Matricula
-        fields = ("id", "aluno", "turma", "nome_aluno", "nome_turma")
+        fields = ("id", "aluno", "turma", "nome_aluno", "email_aluno", "nome_turma", "inicio", "fim")
+        read_only_fields = ("inicio", "fim")
+        validators = []
+
+
+class TransferenciaSerializer(serializers.Serializer):
+    origem = serializers.PrimaryKeyRelatedField(queryset=Matricula.objects.all())
+    destino = serializers.PrimaryKeyRelatedField(queryset=Turma.objects.all())
+    vigencia = serializers.DateField()

@@ -14,7 +14,7 @@ def alunos_da_chamada(*, turma_id: int, disciplina_id: int, data: date) -> Query
         chamada_id=Subquery(chamada.values("pk")), matricula_id=OuterRef("pk"),
     )
     return (
-        Matricula.objects.filter(turma_id=turma_id)
+        Matricula.objects.filter(turma_id=turma_id).vigentes_em(data=data)
         .select_related("aluno")
         .annotate(
             versao_chamada=Subquery(chamada.values("versao")),
@@ -24,10 +24,14 @@ def alunos_da_chamada(*, turma_id: int, disciplina_id: int, data: date) -> Query
     )
 
 
-def faltas_do_aluno(*, aluno: Usuario) -> QuerySet[Frequencia]:
-    return Frequencia.objects.filter(matricula__aluno=aluno, presente=False).select_related(
+def frequencia_do_aluno(*, aluno: Usuario) -> QuerySet[Frequencia]:
+    return Frequencia.objects.filter(matricula__aluno=aluno).select_related(
         "chamada__turma", "chamada__disciplina",
     ).order_by("-chamada__data", "chamada__turma__nome", "chamada__disciplina__nome", "pk")
+
+
+def faltas_do_aluno(*, aluno: Usuario) -> QuerySet[Frequencia]:
+    return frequencia_do_aluno(aluno=aluno).filter(presente=False)
 
 
 def frequencia_da_turma(*, turma: Turma) -> QuerySet[Frequencia]:

@@ -108,6 +108,15 @@ Alunos veem suas próprias faltas em **Minhas faltas**. Coordenação e diretori
 
 Em **Materiais de apoio**, o professor seleciona uma turma e disciplina em que atua e publica um link HTTP ou HTTPS com título e descrição opcional. O professor pode editar esses campos. Os alunos consultam os materiais das turmas em que estão matriculados.
 
+## Transferir um aluno entre turmas
+
+Em **Gestão escolar → Transferir aluno**, a coordenação ou a diretoria escolhe a matrícula de origem,
+a turma de destino no mesmo ano letivo e a data de vigência. Na data informada, o aluno passa a
+constar na chamada da turma de destino. Notas e frequências anteriores conservam a turma e a
+disciplina em que foram registradas. O aluno consulta as notas e a frequência das duas turmas em
+**Meu boletim**. Se já houver chamada registrada para o aluno na origem, escolha uma vigência
+posterior à marcação mais recente.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

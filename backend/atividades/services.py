@@ -5,7 +5,7 @@ from django.db import transaction
 from django.db.models.deletion import ProtectedError
 
 from contas.models import Usuario
-from escolas.models import Bimestre, Disciplina, Escola, Turma
+from escolas.models import Bimestre, Disciplina, Escola, Turma, data_local_da_publicacao
 from notas.selectors import maior_nota_da_publicacao
 
 from .models import Publicacao
@@ -70,6 +70,8 @@ def salvar_publicacao(
                 })
             if publicacao.valor < maior_nota:
                 raise ValidationError({"valor": "O valor não pode ficar abaixo de uma nota lançada."})
+        if publicacao.turma_id != contexto_anterior[0]:
+            publicacao.publicada_em = data_local_da_publicacao()
         publicacao.versao += 1
     publicacao.save()
     return publicacao

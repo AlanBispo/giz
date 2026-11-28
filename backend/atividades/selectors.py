@@ -36,7 +36,8 @@ def publicacoes_visiveis(*, usuario: Usuario) -> QuerySet[Publicacao]:
             turma_id=OuterRef("turma_id"), disciplina_id=OuterRef("disciplina_id"),
         )))
     if usuario.perfil == Usuario.Perfil.ALUNO:
-        return publicacoes.filter(turma_id__in=Matricula.objects.filter(aluno=usuario).values("turma_id"))
+        matriculas = Matricula.objects.filter(aluno=usuario, turma_id=OuterRef("turma_id"))
+        return publicacoes.filter(Exists(matriculas.para_publicacao(data=OuterRef("publicada_em"))))
     return publicacoes.none()
 
 

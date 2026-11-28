@@ -80,6 +80,19 @@ class MatriculaViewSet(CadastroViewSet):
         return services.matricular_aluno(**serializer.validated_data)
 
 
+class TransferenciaView(APIView):
+    permission_classes = [CoordenaEscola]
+
+    def post(self, request: Request) -> Response:
+        entrada = serializers.TransferenciaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        try:
+            destino = services.transferir_aluno(**entrada.validated_data)
+        except ValidationError as erro:
+            raise ErroEntrada(erro.message_dict) from erro
+        return Response(serializers.MatriculaSerializer(destino).data)
+
+
 class RegrasView(APIView):
     permission_classes = [DirigeEscola]
 

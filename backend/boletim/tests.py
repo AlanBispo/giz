@@ -114,7 +114,7 @@ class BoletimTest(TestCase):
         self.api.force_login(self.aluno_sem_nota)
         resposta = self.api.get(self.rota_aluno)
         self.assertEqual(resposta.status_code, 200)
-        self.assertEqual(resposta.json(), {"media_minima": "5.00", "linhas": []})
+        self.assertEqual(resposta.json(), {"media_minima": "5.00", "linhas": [], "frequencia": []})
 
     def test_mudanca_nas_regras_atualiza_a_situacao_e_preserva_notas(self) -> None:
         self.api.force_login(self.diretoria)
