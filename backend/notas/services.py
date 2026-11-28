@@ -40,6 +40,8 @@ def salvar_lancamento(
     vigentes = matriculas_para_lancamento(publicacao=publicacao).select_for_update().filter(pk__in=matriculas)
     if len(vigentes) != len(matriculas):
         raise ValidationError({"notas": "Selecione apenas alunos matriculados nesta turma."})
+    if publicacao.prazo_entrega is not None and any(not aluno.tem_entrega and not aluno.tem_nota for aluno in vigentes):
+        raise ValidationError({"notas": "Lance notas somente para alunos que já entregaram a atividade."})
     if any(not Decimal("0.00") <= nota["valor"] <= publicacao.valor for nota in notas):
         maximo = str(publicacao.valor).replace(".", ",")
         raise ValidationError({"notas": f"As notas devem estar entre 0 e {maximo}."})

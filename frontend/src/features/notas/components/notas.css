@@ -11,6 +11,11 @@ main:has(.area-notas) {
   color: #224b37;
 }
 
+.resposta-atividade {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .tabela-notas {
   overflow-x: auto;
 }

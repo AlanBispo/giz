@@ -16,6 +16,11 @@ export const publicacaoSchema = z.object({
   nome_turma: z.string(),
   nome_disciplina: z.string(),
   numero_bimestre: z.number().int(),
+  prazo_entrega: z.iso.date().nullable(),
+  enviada_em: z.iso.datetime({ offset: true }).nullable(),
+  resposta_enviada: z.string().nullable(),
+  nota_aluno: z.string().nullable(),
+  pode_entregar: z.boolean(),
 })
 
 export const vinculoSchema = z.object({
@@ -32,4 +37,4 @@ export type Publicacao = z.infer<typeof publicacaoSchema>
 export type Vinculo = z.infer<typeof vinculoSchema>
 export type Periodo = Pick<Publicacao, 'turma' | 'disciplina' | 'bimestre'>
 export type DadosPublicacao = Periodo & Pick<Publicacao, 'titulo' | 'descricao' | 'data' | 'tipo'>
-  & { valor?: string; versao?: number }
+  & { valor?: string; versao?: number; prazo_entrega?: string | null }

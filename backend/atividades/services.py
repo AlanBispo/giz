@@ -2,15 +2,18 @@ from decimal import Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import DateField, Value
 from django.db.models.deletion import ProtectedError
 
 from contas.models import Usuario
-from escolas.models import Bimestre, Disciplina, Escola, Turma, data_local_da_publicacao
+from escolas.models import Bimestre, Disciplina, Escola, Matricula, Turma, data_local_da_publicacao
+from notas.models import Nota
 from notas.selectors import maior_nota_da_publicacao
 
-from .models import Publicacao
+from .models import Entrega, Publicacao
 from .selectors import (
-    bloquear_publicacao_docente, publicacoes_do_periodo, somar_atividades, vinculos_do_professor,
+    bloquear_publicacao_docente, publicacoes_do_periodo, publicacoes_visiveis,
+    somar_atividades, vinculos_do_professor,
 )
 
 
@@ -46,6 +49,11 @@ def salvar_publicacao(
     for campo, valor in dados.items():
         setattr(publicacao, campo, valor)
 
+    if publicacao.prazo_entrega is not None:
+        if publicacao.tipo != Publicacao.Tipo.ATIVIDADE:
+            raise ValidationError({"prazo_entrega": "Somente atividades podem exigir entrega."})
+        if publicacao.prazo_entrega < publicacao.data:
+            raise ValidationError({"prazo_entrega": "Informe um prazo igual ou posterior à data da atividade."})
     turma, disciplina, bimestre = publicacao.turma, publicacao.disciplina, publicacao.bimestre
     validar_periodo_docente(professor=professor, turma=turma, disciplina=disciplina, bimestre=bimestre)
     outras = publicacoes_do_periodo(turma=turma, disciplina=disciplina, bimestre=bimestre).exclude(
@@ -62,6 +70,11 @@ def salvar_publicacao(
         if publicacao.valor > saldo:
             raise ValidationError({"valor": "O valor excede o saldo de pontos de atividades do bimestre."})
     if publicacao_id is not None:
+        if Entrega.objects.filter(publicacao=publicacao).exists() and (
+            contexto_anterior != tuple(getattr(publicacao, campo) for campo in campos_contexto)
+            or publicacao.prazo_entrega is None
+        ):
+            raise ValidationError({"non_field_errors": "Preserve o contexto e o prazo da atividade com entregas."})
         maior_nota = maior_nota_da_publicacao(publicacao_id=publicacao_id)
         if maior_nota is not None:
             if contexto_anterior != tuple(getattr(publicacao, campo) for campo in campos_contexto):
@@ -78,6 +91,34 @@ def salvar_publicacao(
 
 
 @transaction.atomic
+def entregar_atividade(*, aluno: Usuario, publicacao_id: int, resposta: str) -> Entrega:
+    publicacao = publicacoes_visiveis(usuario=aluno).select_for_update(of=("self",), no_key=True).get(pk=publicacao_id)
+    entrega = Entrega.objects.filter(publicacao=publicacao, matricula__aluno=aluno).first()
+    if entrega is not None:
+        if entrega.resposta != resposta:
+            raise ValidationError({"resposta": "Esta atividade já foi entregue. O reenvio não está disponível."})
+        return entrega
+
+    Usuario.objects.select_for_update(no_key=True).get(pk=aluno.pk)
+    matriculas = Matricula.objects.filter(aluno=aluno, turma=publicacao.turma)
+    matricula = matriculas.para_publicacao(
+        data=Value(publicacao.publicada_em, output_field=DateField()),
+    ).first()
+    if matricula is None:
+        raise Publicacao.DoesNotExist
+    hoje = data_local_da_publicacao()
+    if not matriculas.vigentes_em(data=hoje).exists():
+        raise ValidationError({"resposta": "O envio só está disponível durante a matrícula na turma."})
+    if publicacao.prazo_entrega is None:
+        raise ValidationError({"resposta": "Esta publicação não recebe entregas."})
+    if hoje > publicacao.prazo_entrega:
+        raise ValidationError({"resposta": "O prazo da atividade terminou."})
+    if Nota.objects.filter(publicacao=publicacao, matricula__aluno=aluno).exists():
+        raise ValidationError({"resposta": "Esta atividade já foi corrigida."})
+    return Entrega.objects.create(publicacao=publicacao, matricula=matricula, resposta=resposta)
+
+
+@transaction.atomic
 def excluir_publicacao(*, professor: Usuario, publicacao_id: int, versao: int) -> None:
     Escola.objects.select_for_update().get()
     publicacao = bloquear_publicacao_docente(professor=professor, publicacao_id=publicacao_id)
@@ -87,7 +128,7 @@ def excluir_publicacao(*, professor: Usuario, publicacao_id: int, versao: int) -
         publicacao.delete()
     except ProtectedError as erro:
         raise ValidationError({
-            "non_field_errors": "Uma publicação com notas lançadas não pode ser excluída."
+            "non_field_errors": "Uma publicação com notas lançadas ou entregas não pode ser excluída."
         }) from erro
 
 

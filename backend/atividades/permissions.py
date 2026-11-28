@@ -10,6 +10,11 @@ class Professor(BasePermission):
         return request.user.is_authenticated and request.user.perfil == Usuario.Perfil.PROFESSOR
 
 
+class Aluno(BasePermission):
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return request.user.is_authenticated and request.user.perfil == Usuario.Perfil.ALUNO
+
+
 class ProfessorOuAlunoEmLeitura(BasePermission):
     def has_permission(self, request: Request, view: APIView) -> bool:
         return request.user.is_authenticated and (

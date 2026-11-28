@@ -10,6 +10,7 @@ const publicacaoSchema = z.object({
   nome_turma: z.string(),
   nome_disciplina: z.string(),
   numero_bimestre: z.number().int(),
+  prazo_entrega: z.iso.date().nullable(),
 })
 
 export const lancamentoSchema = z.object({
@@ -18,6 +19,8 @@ export const lancamentoSchema = z.object({
     matricula: z.number().int(),
     nome: z.string(),
     valor: z.string().nullable(),
+    enviada_em: z.iso.datetime({ offset: true }).nullable(),
+    resposta_enviada: z.string().nullable(),
   })),
 })
 

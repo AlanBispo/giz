@@ -12,13 +12,15 @@ import './notas.css'
 
 type Formulario = { notas: NotaInformada[] }
 
-function FormularioNotas({ lancamento, bloqueado, salvando, salvar }: {
+function FormularioNotas({ lancamento, bloqueado, salvando, salvar, atualizar }: {
   lancamento: Lancamento
   bloqueado: boolean
   salvando: boolean
   salvar: (notas: NotaInformada[]) => void
+  atualizar: () => void
 }) {
   const maximo = lancamento.publicacao.valor.replace('.', ',')
+  const exigeEntrega = lancamento.publicacao.prazo_entrega !== null
   const schema = z.object({
     notas: z.array(z.object({
       matricula: z.number().int(),
@@ -52,19 +54,37 @@ function FormularioNotas({ lancamento, bloqueado, salvando, salvar }: {
     if (alteracoes.length) salvar(alteracoes)
   }
 
-  if (!lancamento.alunos.length) return <p>Nenhum aluno matriculado nesta turma.</p>
+  const atualizarEntregas = exigeEntrega && (
+    <button type="button" onClick={atualizar} disabled={isDirty || bloqueado || salvando}>
+      Atualizar entregas
+    </button>
+  )
+  if (!lancamento.alunos.length) return <>{atualizarEntregas}<p>Nenhum aluno matriculado nesta turma.</p></>
 
   return (
     <form noValidate onSubmit={handleSubmit(enviar)}>
+      {atualizarEntregas}
+      {exigeEntrega && isDirty && <p>Salve as notas em edição para atualizar as entregas.</p>}
       <div className="tabela-notas">
         <table aria-label="Notas da turma">
-          <thead><tr><th scope="col">Aluno</th><th scope="col">Nota de 0 a {maximo}</th></tr></thead>
+          <thead><tr>
+            <th scope="col">Aluno</th>
+            {exigeEntrega && <th scope="col">Entrega</th>}
+            <th scope="col">Nota de 0 a {maximo}</th>
+          </tr></thead>
           <tbody>
-            {lancamento.alunos.map(({ matricula, nome }, indice) => {
+            {lancamento.alunos.map(({ matricula, nome, valor, enviada_em, resposta_enviada }, indice) => {
               const erro = errors.notas?.[indice]?.valor
               return (
                 <tr key={matricula}>
                   <th scope="row">{nome}<small>Matrícula {matricula}</small></th>
+                  {exigeEntrega && <td>
+                    <p>{valor !== null ? 'Corrigida' : enviada_em ? 'Entregue, aguardando correção' : 'Pendente'}</p>
+                    {enviada_em && <details>
+                      <summary>Abrir resposta</summary>
+                      <p className="resposta-atividade">{resposta_enviada}</p>
+                    </details>}
+                  </td>}
                   <td>
                     <input
                       {...register(`notas.${indice}.valor`)}
@@ -73,7 +93,7 @@ function FormularioNotas({ lancamento, bloqueado, salvando, salvar }: {
                       aria-describedby={erro ? `erro-nota-${matricula}` : undefined}
                       inputMode="decimal"
                       placeholder="Sem nota"
-                      disabled={salvando}
+                      disabled={salvando || (exigeEntrega && enviada_em === null && valor === null)}
                     />
                     {erro && <p id={`erro-nota-${matricula}`} role="alert">{erro.message}</p>}
                   </td>
@@ -111,7 +131,7 @@ function FolhaDeNotas({ usuario, id }: { usuario: number; id: number }) {
   return (
     <div className="area-notas">
       <Link to="/atividades">Voltar às atividades</Link>
-      <h1>Lançar notas</h1>
+      <h1>{lancamento?.publicacao.prazo_entrega ? 'Entregas e notas' : 'Lançar notas'}</h1>
       {consulta.isPending && <p role="status">Carregando a turma…</p>}
       {consulta.isError && (
         <>
@@ -146,6 +166,7 @@ function FolhaDeNotas({ usuario, id }: { usuario: number; id: number }) {
             bloqueado={status === 409 || status === 404 || consulta.isError}
             salvando={gravar.isPending || consulta.isFetching}
             salvar={(notas) => gravar.mutate({ versao: lancamento.publicacao.versao, notas })}
+            atualizar={() => void consulta.refetch()}
           />
         </>
       )}

@@ -134,6 +134,13 @@ Em **Diário de classe**, o professor encontra as aulas previstas da sua turma e
 registra ou corrige o conteúdo e abre a chamada da data correspondente. Coordenação e
 diretoria filtram o diário por turma, disciplina e período e consultam a situação da chamada.
 
+## Entregar e corrigir atividades
+
+Ao publicar uma atividade, o professor pode indicar um prazo para receber entregas em texto.
+O aluno entrega uma vez até o fim do dia informado, no horário de São Paulo. Em **Entregas e notas**,
+o professor abre a resposta e usa o lançamento existente. O aluno acompanha a entrega e consulta
+a nota em **Atividades e provas** e em **Meu boletim**.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

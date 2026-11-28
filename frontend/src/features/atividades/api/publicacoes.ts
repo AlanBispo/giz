@@ -62,6 +62,15 @@ export async function salvarPublicacao(dados: DadosPublicacao, id?: number): Pro
   await enviarJson(id === undefined ? base : `${base}${id}/`, id === undefined ? 'POST' : 'PATCH', dados)
 }
 
+const entregaSchema = z.object({
+  resposta: z.string(),
+  enviada_em: z.iso.datetime({ offset: true }),
+})
+
+export async function entregarAtividade(id: number, resposta: string) {
+  return entregaSchema.parse(await enviarJson(`${base}${id}/entrega/`, 'POST', { resposta }))
+}
+
 export async function excluirPublicacao({ id, versao }: { id: number; versao: number }): Promise<void> {
   await enviarJson(`${base}${id}/`, 'DELETE', { versao })
 }
