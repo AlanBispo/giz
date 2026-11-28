@@ -14,6 +14,7 @@ import { ConsultaNotas } from '../features/notas/components/ConsultaNotas'
 import { LancamentoNotas } from '../features/notas/components/LancamentoNotas'
 
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
+const Diario = lazy(() => import('../features/diario/components/Diario'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -64,6 +65,11 @@ export function RotasDaConta() {
           <Calendario key={usuario.id} usuario={usuario.id} gestao={podeGerir} inicio={destino} />
         </Suspense>
         : <Navigate to={destino} replace />} />
+      <Route path="diario" element={usuario && (podeGerir || usuario.perfil === 'professor')
+        ? <Suspense fallback={<p role="status">Carregando diário…</p>}>
+          <Diario key={usuario.id} usuario={usuario.id} professor={usuario.perfil === 'professor'} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
       <Route path="frequencia" element={usuario
         ? <Frequencia key={usuario.id} usuario={usuario.id} modo={modoFrequencia} inicio={destino} />
         : <Navigate to={destino} replace />} />
@@ -83,6 +89,7 @@ export function RotasDaConta() {
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
                 <p><Link to="/calendario">Calendário escolar</Link></p>
+                {(podeGerir || usuario.perfil === 'professor') && <p><Link to="/diario">Diário de classe</Link></p>}
                 <p><Link to="/frequencia">{modoFrequencia === 'chamada' ? 'Chamada'
                   : modoFrequencia === 'turma' ? 'Frequência por turma' : 'Minhas faltas'}</Link></p>
               </>

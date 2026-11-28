@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "frequencia",
     "materiais",
     "calendario",
+    "diario",
 ]
 
 MIDDLEWARE = [
