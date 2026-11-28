@@ -25,3 +25,8 @@ def chamadas_por_disciplina(*, aluno: Usuario, ano_letivo: AnoLetivo) -> dict[in
         matricula__aluno=aluno, chamada__turma__ano_letivo=ano_letivo,
     ).values("chamada__disciplina_id").annotate(aulas=Count("pk"), faltas=Count("pk", filter=Q(presente=False)))
     return {t["chamada__disciplina_id"]: t for t in totais}
+
+
+def turmas_abertas_no_ano(*, ano_letivo: AnoLetivo, exceto: Turma) -> dict[int, str]:
+    matriculas = Matricula.objects.filter(turma__ano_letivo=ano_letivo, fim__isnull=True).exclude(turma=exceto)
+    return dict(matriculas.order_by("pk").values_list("aluno_id", "turma__nome"))

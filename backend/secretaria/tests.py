@@ -265,7 +265,34 @@ class DocumentosDaSecretariaTest(TestCase):
         Matricula.objects.create(aluno=aluno, turma=self.destino)
         ficha = self.api.get(reverse("ficha-individual", args=[aluno.pk, 2027])).json()
         self.assertIsNone(ficha["saida"])
-        self.assertTrue(ficha["faltantes"])
+        self.assertEqual(
+            ficha["faltantes"], ["2027 · Matemática: resultado não fechado. Sem nota no 1º bimestre. Sem nota no 2º bimestre."],
+        )
+        rui = next(a for a in self.api.get(self.ata).json()["alunos"] if a["nome"] == "Rui")
+        self.assertEqual(rui["matricula"]["transferido_para"], "7º B")
+
+    def test_duas_matriculas_abertas_exigem_as_disciplinas_das_duas_turmas(self) -> None:
+        artes = Disciplina.objects.create(nome="Artes")
+        outra = Turma.objects.create(ano_letivo=self.ano, nome="Oficina")
+        VinculoDocente.objects.create(professor=self.professor, turma=outra, disciplina=artes)
+        Matricula.objects.create(aluno=self.alunos["Ana"], turma=outra)
+        self._fechar()
+        ficha = self._ficha("Ana").json()
+        self.assertEqual([d["disciplina"] for d in ficha["disciplinas"]], ["Artes", "Matemática"])
+        self.assertEqual(
+            ficha["faltantes"], ["2027 · Artes: resultado não fechado. Sem nota no 1º bimestre. Sem nota no 2º bimestre."],
+        )
+        self.assertIsNone(ficha["resultado_final"])
+
+    def test_disciplinas_em_ordem_alfabetica_com_acentos(self) -> None:
+        for nome in ("Ética", "inglês", "Artes"):
+            disciplina = Disciplina.objects.create(nome=nome)
+            VinculoDocente.objects.create(professor=self.professor, turma=self.turma, disciplina=disciplina)
+        esperado = ["Artes", "Ética", "inglês", "Matemática"]
+        self.assertEqual([d["nome"] for d in self.api.get(self.ata).json()["disciplinas"]], esperado)
+        self.assertEqual([d["disciplina"] for d in self._ficha("Ana").json()["disciplinas"]], esperado)
+        historico = self._historico("Ana").json()["anos"][0]["disciplinas"]
+        self.assertEqual([d["disciplina"] for d in historico], esperado)
 
     def test_ficha_sem_chamada_nao_mostra_zero_aulas(self) -> None:
         disciplina = self._ficha("Beto").json()["disciplinas"][0]

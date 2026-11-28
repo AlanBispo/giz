@@ -199,8 +199,10 @@ traz linhas para local, data e assinaturas da secretaria e da direção.
 Regras provisórias do MVP, sem modelo oficial de uma escola real:
 
 - Campos obrigatórios: nome da escola, nome e data de nascimento do aluno e o resultado fechado de
-  cada disciplina da última turma do aluno no ano. Uma disciplina que só existia na turma de origem de
-  uma transferência entra no documento apenas se tiver resultado fechado.
+  cada disciplina das turmas em que o aluno continua matriculado no fim do ano (ou da última turma, se
+  ele saiu). Uma disciplina que só existia na turma de origem de uma transferência entra no documento
+  apenas se tiver resultado fechado. As disciplinas e os alunos seguem a ordem alfabética, sem
+  diferenciar acentos e maiúsculas.
 - A frequência é a anual do aluno, guardada no fechamento, e aparece uma vez por ano. Aulas e faltas por
   disciplina na ficha contam as marcações registradas; sem chamada, aparecem como **—**.
 - Resultado final do aluno no ano: reprovado por frequência se alguma disciplina tiver esse resultado;

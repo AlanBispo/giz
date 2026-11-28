@@ -28,14 +28,14 @@ def _destino(matricula: Matricula) -> Matricula | None:
         return None
 
 
-def _descrever_matricula(matricula: Matricula) -> dict:
+def _descrever_matricula(matricula: Matricula, *, turma_seguinte: str | None = None) -> dict:
     destino = _destino(matricula)
     return {
         "turma": matricula.turma.nome,
         "inicio": matricula.inicio,
         "fim": matricula.fim,
         "transferido_de": matricula.transferida_de.turma.nome if matricula.transferida_de else None,
-        "transferido_para": destino.turma.nome if destino else None,
+        "transferido_para": destino.turma.nome if destino else turma_seguinte,
     }
 
 
@@ -72,9 +72,8 @@ def _faltante(item: Apuracao) -> str:
 
 def _ano_do_aluno(*, aluno: Usuario, ano_letivo: AnoLetivo, matriculas: list[Matricula]) -> dict:
     saida = _saida(matriculas)
-    exigidas = {
-        d.pk for d in fechamento_selectors.disciplinas_das_turmas(turmas=[_final(matriculas).turma])
-    }
+    cursadas = [m.turma for m in matriculas if m.fim is None] or [_final(matriculas).turma]
+    exigidas = {d.pk for d in fechamento_selectors.disciplinas_das_turmas(turmas=cursadas)}
     disciplinas = fechamento_selectors.disciplinas_das_turmas(turmas=[m.turma for m in matriculas])
     itens, faltantes = [], []
     for item in apurar(pares=[(aluno, disciplina, ano_letivo) for disciplina in disciplinas]):
@@ -86,6 +85,7 @@ def _ano_do_aluno(*, aluno: Usuario, ano_letivo: AnoLetivo, matriculas: list[Mat
                 faltantes.append(_faltante(item))
     if not exigidas and saida is None:
         faltantes.append(f"{ano_letivo.ano} · Nenhuma disciplina vinculada à turma do aluno.")
+    itens.sort(key=lambda item: (_ordem_alfabetica(item.disciplina.nome), item.disciplina.pk))
     fechados = [item.fechamento for item in itens if item.fechamento is not None]
     frequencia = max(fechados, key=lambda f: (f.fechado_em, f.pk)).frequencia if fechados else None
     resultado = None if saida or faltantes else resultado_geral(
@@ -143,7 +143,10 @@ def ficha_individual(*, aluno: Usuario, ano_letivo: AnoLetivo) -> dict:
 
 def ata_de_resultados(*, turma: Turma) -> dict:
     escola = Escola.objects.get()
-    disciplinas = list(fechamento_selectors.disciplinas_das_turmas(turmas=[turma]))
+    disciplinas = sorted(
+        fechamento_selectors.disciplinas_das_turmas(turmas=[turma]), key=lambda d: (_ordem_alfabetica(d.nome), d.pk),
+    )
+    em_outra_turma = selectors.turmas_abertas_no_ano(ano_letivo=turma.ano_letivo, exceto=turma)
     por_aluno: dict[int, list[Matricula]] = {}
     for matricula in selectors.matriculas_da_turma(turma=turma):
         por_aluno.setdefault(matricula.aluno_id, []).append(matricula)
@@ -172,7 +175,9 @@ def ata_de_resultados(*, turma: Turma) -> dict:
         alunos.append({
             "id": matricula.aluno_id,
             "nome": matricula.aluno.nome_de_exibicao,
-            "matricula": _descrever_matricula(matricula),
+            "matricula": _descrever_matricula(
+                matricula, turma_seguinte=em_outra_turma.get(matricula.aluno_id) if matricula.fim else None,
+            ),
             "resultados": resultados,
             "resultado_final": resultado_geral(resultados=[r["resultado"] for r in resultados])
             if matricula.fim is None else None,
