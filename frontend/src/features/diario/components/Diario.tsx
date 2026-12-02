@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { z } from 'zod'
 
 import { mensagemDeErro } from '../../../lib/http'
@@ -17,13 +17,18 @@ const semFiltros = { turma: '', disciplina: '', de: '', ate: '' }
 const conteudoSchema = z.object({ conteudo: z.string().trim().min(1, 'Informe o conteúdo.').max(5000) })
 
 export default function Diario({ usuario, professor, inicio }: { usuario: number; professor: boolean; inicio: string }) {
-  const [filtros, filtrar] = useState(semFiltros)
+  const [parametros] = useSearchParams()
+  const [iniciais] = useState(() => filtrosSchema.safeParse({
+    turma: parametros.get('turma') ?? '', disciplina: parametros.get('disciplina') ?? '',
+    de: parametros.get('de') ?? '', ate: parametros.get('ate') ?? '',
+  }).data ?? semFiltros)
+  const [filtros, filtrar] = useState(iniciais)
   const [pagina, irParaPagina] = useState(1)
   const consulta = useQuery(consultaDiario(usuario, filtros, pagina))
   const cliente = useQueryClient()
   const [edicao, editar] = useState<AulaDiario | null>(null)
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
-    resolver: zodResolver(filtrosSchema), defaultValues: semFiltros,
+    resolver: zodResolver(filtrosSchema), defaultValues: iniciais,
   })
   const aulas = consulta.data?.results ?? []
   const opcoes = consulta.data?.opcoes ?? []
@@ -59,7 +64,7 @@ export default function Diario({ usuario, professor, inicio }: { usuario: number
           <label>Até <input type="date" {...register('ate')} /></label>
           {(errors.de || errors.ate) && <p role="alert">{errors.de?.message ?? errors.ate?.message}</p>}
           <button type="submit">Filtrar</button>
-          <button type="button" onClick={() => { reset(); filtrar(semFiltros); irParaPagina(1) }}>Limpar filtros</button>
+          <button type="button" onClick={() => { reset(semFiltros); filtrar(semFiltros); irParaPagina(1) }}>Limpar filtros</button>
         </form>
       )}
       {edicao && <EditarConteudo key={`${edicao.id}:${edicao.versao}`} aula={edicao} atualizar={atualizar}

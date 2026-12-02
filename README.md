@@ -217,22 +217,26 @@ Regras provisórias do MVP, sem modelo oficial de uma escola real:
 ## Acompanhar pendências no painel da coordenação
 
 Em **Painel da coordenação**, coordenação e diretoria filtram as pendências por turma, disciplina,
-professor e período (datas da aula ou da avaliação) e usam **Atualizar painel** para recarregar.
+professor e período (datas da aula ou da avaliação) e usam **Atualizar painel** para recarregar. Sem
+período informado, o painel mostra as pendências desde 1º de janeiro do ano corrente.
 
 - **Chamadas pendentes:** aulas previstas no calendário com data anterior a hoje, no horário de São Paulo.
   Aulas canceladas não entram; reposições entram na própria data. A chamada aparece **ausente** sem
   nenhuma marcação e **incompleta** quando faltam marcações dos alunos matriculados na turma naquela data.
-  O item informa quantos alunos foram marcados e abre a frequência da turma.
+  O item informa quantos alunos foram marcados e abre a aula no **Diário de classe**.
 - **Notas atrasadas:** atividades e provas com o prazo de lançamento vencido e alunos ainda sem nota. Zero
-  lançado conta como nota registrada. O item informa quantas notas foram lançadas e abre as notas da escola.
+  lançado conta como nota registrada. Numa atividade com entrega, só conta quem entregou, porque o professor
+  lança nota apenas para quem entregou. O item informa quantas notas foram lançadas e abre as notas daquela
+  avaliação em **Notas da escola**.
 
 Assim que o professor completa a chamada ou lança a nota, a pendência sai do painel na próxima atualização.
 
 Regra provisória do MVP para o prazo de lançamento: a diretoria define, em **Regras de avaliação**, quantos
-dias corridos o professor tem para lançar as notas após a data da atividade ou prova (padrão 7, de 1 a 90).
-O prazo vale para toda a escola e não depende do prazo de entrega do aluno. A nota fica atrasada a partir do
-dia seguinte ao fim do prazo. Exemplo: com 7 dias, uma prova de 01/03 tem prazo até 08/03 e aparece como
-atrasada a partir de 09/03 se faltar alguma nota.
+dias corridos o professor tem para lançar as notas (padrão 7, de 1 a 90). O prazo vale para toda a escola,
+conta a partir da data da atividade ou prova (ou do dia da publicação, se ela foi publicada depois) e não
+depende do prazo de entrega do aluno. A nota fica atrasada a partir do dia seguinte ao fim do prazo. Exemplo:
+com 7 dias, uma prova de 01/03 publicada até essa data tem prazo até 08/03 e aparece como atrasada a partir de
+09/03 se faltar alguma nota. O filtro por professor usa os vínculos docentes atuais.
 
 ## Verificações
 

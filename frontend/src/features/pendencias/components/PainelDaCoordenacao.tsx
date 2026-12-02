@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { z } from 'zod'
 
-import { consultaDisciplinas, consultaPainel, consultaPessoas, consultaTurmas } from '../api/painel'
+import { consultaDisciplinas, consultaPainel, consultaTurmas, consultaVinculos } from '../api/painel'
 import type { Filtros, Painel } from '../types'
 
 import './painel.css'
@@ -35,12 +35,13 @@ export default function PainelDaCoordenacao({ usuario, inicio }: { usuario: numb
 function FormularioDeFiltros({ usuario, aplicar }: { usuario: number; aplicar: (filtros: Filtros) => void }) {
   const turmas = useQuery(consultaTurmas(usuario))
   const disciplinas = useQuery(consultaDisciplinas(usuario))
-  const pessoas = useQuery(consultaPessoas(usuario))
+  const vinculos = useQuery(consultaVinculos(usuario))
   const { register, handleSubmit, formState: { errors } } = useForm<Filtros>({
     resolver: zodResolver(filtrosSchema), defaultValues: vazio,
   })
-  const professores = pessoas.data?.filter(({ perfil }) => perfil === 'professor') ?? []
-  const falhou = turmas.isError || disciplinas.isError || pessoas.isError
+  const professores = [...new Map(vinculos.data?.map((v) => [v.professor, v.nome_professor]))]
+    .sort(([, a], [, b]) => a.localeCompare(b, 'pt-BR'))
+  const falhou = turmas.isError || disciplinas.isError || vinculos.isError
   return (
     <form className="filtros-painel" noValidate onSubmit={handleSubmit(aplicar)}>
       <label>Turma
@@ -58,7 +59,7 @@ function FormularioDeFiltros({ usuario, aplicar }: { usuario: number; aplicar: (
       <label>Professor
         <select {...register('professor')}>
           <option value="">Todos</option>
-          {professores.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
+          {professores.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}
         </select>
       </label>
       <label>De
@@ -85,7 +86,7 @@ function Pendencias({ usuario, filtros }: { usuario: number; filtros: Filtros })
   return (
     <>
       <p>
-        Situação em {data(painel.hoje)}. Prazo de lançamento: {painel.dias_lancamento_notas} dias após a data da
+        Situação em {data(painel.hoje)}{painel.de && `, a partir de ${data(painel.de)}`}. Prazo de lançamento: {painel.dias_lancamento_notas} dias após a data da
         atividade ou prova.{' '}
         <button type="button" disabled={consulta.isFetching} onClick={() => void consulta.refetch()}>
           {consulta.isFetching ? 'Atualizando…' : 'Atualizar painel'}
@@ -113,7 +114,9 @@ function Pendencias({ usuario, filtros }: { usuario: number; filtros: Filtros })
                       {item.situacao === 'ausente' ? 'Chamada ausente' : 'Chamada incompleta'}
                       <small>{item.registradas} de {item.esperadas} alunos marcados</small>
                     </td>
-                    <td><Link to={`/frequencia?turma=${item.turma_id}`}>Abrir frequência da turma</Link></td>
+                    <td><Link to={`/diario?turma=${item.turma_id}&disciplina=${item.disciplina_id}&de=${item.data}&ate=${item.data}`}>
+                      Abrir a aula no diário
+                    </Link></td>
                   </tr>
                 ))}
               </tbody>
@@ -146,7 +149,7 @@ function Pendencias({ usuario, filtros }: { usuario: number; filtros: Filtros })
                       Prazo vencido em {data(item.prazo_lancamento)}
                       <small>{item.lancadas} de {item.esperadas} notas lançadas</small>
                     </td>
-                    <td><Link to="/notas">Abrir notas da escola</Link></td>
+                    <td><Link to={`/notas?publicacao=${item.publicacao_id}`}>Abrir notas da avaliação</Link></td>
                   </tr>
                 ))}
               </tbody>

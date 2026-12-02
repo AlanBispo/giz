@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-export const opcoesSchema = z.array(z.object({ id: z.number().int(), nome: z.string() }).passthrough())
+export const opcoesSchema = z.array(z.object({ id: z.number().int(), nome: z.string() }))
 export const turmasSchema = z.array(z.object({ id: z.number().int(), nome: z.string(), ano: z.number().int() }))
-export const pessoasSchema = z.array(z.object({ id: z.number().int(), nome: z.string(), perfil: z.string() }))
+export const vinculosSchema = z.array(z.object({ professor: z.number().int(), nome_professor: z.string() }))
 
 const itemSchema = z.object({
   data: z.string(),
@@ -16,6 +16,7 @@ const itemSchema = z.object({
 
 export const painelSchema = z.object({
   hoje: z.string(),
+  de: z.string().nullable(),
   dias_lancamento_notas: z.number().int(),
   chamadas: z.array(itemSchema.extend({
     aula_id: z.number().int(),

@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 import type { z } from 'zod'
 
 import { obterJson } from '../../../lib/http'
-import { type Filtros, opcoesSchema, painelSchema, pessoasSchema, turmasSchema } from '../types'
+import { type Filtros, opcoesSchema, painelSchema, turmasSchema, vinculosSchema } from '../types'
 
 function consulta<T>(usuario: number, rota: string, schema: z.ZodType<T>) {
   return queryOptions({
@@ -14,7 +14,7 @@ function consulta<T>(usuario: number, rota: string, schema: z.ZodType<T>) {
 
 export const consultaTurmas = (usuario: number) => consulta(usuario, '/api/escola/turmas/', turmasSchema)
 export const consultaDisciplinas = (usuario: number) => consulta(usuario, '/api/escola/disciplinas/', opcoesSchema)
-export const consultaPessoas = (usuario: number) => consulta(usuario, '/api/escola/pessoas/', pessoasSchema)
+export const consultaVinculos = (usuario: number) => consulta(usuario, '/api/escola/vinculos/', vinculosSchema)
 
 export function consultaPainel(usuario: number, filtros: Filtros) {
   const parametros = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor))
