@@ -1,11 +1,12 @@
 from datetime import date
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from atividades.models import Publicacao
+from atividades.models import Entrega, Publicacao
 from calendario.models import ItemCalendario
 from contas.models import Usuario
 from escolas.models import AnoLetivo, Bimestre, Disciplina, Escola, Matricula, Turma, VinculoDocente
@@ -98,7 +99,7 @@ class PainelDaDiretoriaTest(TestCase):
         self.assertEqual(dados["bimestre"], 1)
         matematica, portugues = dados["disciplinas"]
         self.assertEqual(matematica["desempenho"], {
-            "notas_lancadas": 2, "notas_esperadas": 3, "cobertura": "66.7",
+            "notas_lancadas": 2, "notas_esperadas": 3, "cobertura": "66.6",
             "pontos_obtidos": "4.00", "pontos_possiveis": "10.00", "aproveitamento": "40.0", "situacao": "parcial",
         })
         self.assertEqual(portugues["desempenho"]["situacao"], "sem_dados")
@@ -121,10 +122,69 @@ class PainelDaDiretoriaTest(TestCase):
         self.assertEqual((dados["notas_lancadas"], dados["notas_esperadas"], dados["situacao"]), (3, 3, "completo"))
 
     def test_turma_sem_dados(self, _hoje) -> None:
-        dados = self.api.get(reverse("indicadores-da-turma", args=[self.vazia.pk])).json()
+        resposta = self.api.get(reverse("indicadores-da-turma", args=[self.vazia.pk]))
+        self.assertEqual(resposta.status_code, 200)
+        dados = resposta.json()
         self.assertEqual(dados["disciplinas"], [])
         self.assertEqual(dados["turma_toda"]["desempenho"]["situacao"], "sem_dados")
         self.assertIsNone(dados["turma_toda"]["frequencia"]["taxa_presenca"])
+
+    def test_cobertura_parcial_nunca_arredonda_para_cem(self, _hoje) -> None:
+        from indicadores.selectors import _cobertura, _percentual
+
+        self.assertEqual(_cobertura(23990, 24000), Decimal("99.9"))
+        self.assertEqual(_cobertura(1, 2500), Decimal("0.0"))
+        self.assertEqual(_cobertura(3, 3), Decimal("100.0"))
+        self.assertEqual(_percentual(2, 3), Decimal("66.7"))
+
+    def test_atividade_com_entrega_espera_so_quem_entregou(self, _hoje) -> None:
+        atividade = Publicacao.objects.create(
+            turma=self.turma, disciplina=self.portugues, bimestre=self.bimestre1, titulo="Redação",
+            data=date(2027, 3, 20), prazo_entrega=date(2027, 3, 25), tipo=Publicacao.Tipo.ATIVIDADE, valor="2.00",
+        )
+        Publicacao.objects.filter(pk=atividade.pk).update(publicada_em=date(2027, 3, 20))
+        ana, beto = (Matricula.objects.get(turma=self.turma, aluno__first_name=nome) for nome in ("Ana", "Beto"))
+        for matricula in (ana, beto):
+            Entrega.objects.create(publicacao=atividade, matricula=matricula, resposta="Texto")
+        Nota.objects.create(publicacao=atividade, matricula=ana, valor=2)
+        desempenho = self._consultar(bimestre=self.bimestre1.pk)["disciplinas"][1]["desempenho"]
+        self.assertEqual((desempenho["notas_lancadas"], desempenho["notas_esperadas"]), (1, 2))
+        self.assertEqual((desempenho["aproveitamento"], desempenho["situacao"]), ("100.0", "parcial"))
+
+    def test_frequencia_completa_e_turma_toda_somam_as_disciplinas(self, hoje) -> None:
+        hoje.return_value = date(2027, 3, 3)
+        ItemCalendario.objects.create(
+            tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre1, turma=self.turma,
+            disciplina=self.portugues, data=date(2027, 3, 2),
+        )
+        chamada = Chamada.objects.create(turma=self.turma, disciplina=self.portugues, data=date(2027, 3, 2))
+        for matricula in Matricula.objects.filter(turma=self.turma).vigentes_em(data=date(2027, 3, 2)):
+            Frequencia.objects.create(chamada=chamada, matricula=matricula, presente=True)
+        ItemCalendario.objects.create(
+            tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre1, turma=self.turma,
+            disciplina=self.portugues, data=date(2027, 3, 3),
+        )
+        dados = self._consultar()
+        portugues = dados["disciplinas"][1]["frequencia"]
+        self.assertEqual((portugues["aulas"], portugues["situacao"], portugues["cobertura"]), (1, "completo", "100.0"))
+        total = dados["turma_toda"]["frequencia"]
+        self.assertEqual((total["aulas"], total["marcacoes_registradas"], total["marcacoes_esperadas"]), (2, 6, 6))
+        self.assertEqual((total["presencas"], total["faltas"], total["taxa_presenca"]), (5, 1, "83.3"))
+
+    def test_numero_de_consultas_e_constante(self, _hoje) -> None:
+        with self.assertNumQueries(6):
+            self._consultar()
+        for dia in (13, 14, 15):
+            ItemCalendario.objects.create(
+                tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre1, turma=self.turma,
+                disciplina=self.portugues, data=date(2027, 3, dia),
+            )
+            Publicacao.objects.create(
+                turma=self.turma, disciplina=self.portugues, bimestre=self.bimestre1, titulo=f"Tarefa {dia}",
+                data=date(2027, 3, dia), tipo=Publicacao.Tipo.ATIVIDADE, valor="1.00",
+            )
+        with self.assertNumQueries(6):
+            self._consultar()
 
     def test_bimestre_de_outro_ano_ou_turma_inexistente_retorna_404(self, _hoje) -> None:
         outro = Bimestre.objects.create(ano_letivo=AnoLetivo.objects.create(ano=2028), numero=1)

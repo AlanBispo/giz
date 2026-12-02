@@ -258,14 +258,17 @@ registros com data anterior a hoje, no horário de São Paulo.
 - **Cobertura de frequência:** marcações registradas ÷ marcações esperadas, isto é, a soma dos alunos
   matriculados na data de cada aula prevista. Reposições contam na própria data; aulas canceladas não contam.
 
+Os percentuais têm uma casa decimal. As coberturas são truncadas, para que só o registro completo apareça
+como 100,0%; os demais indicadores são arredondados (0,05 sobe).
+
 Cada indicador informa **Sem dados para calcular** quando nada foi registrado, **Resultado parcial** quando há
 menos registros que o esperado e **Registros completos** quando tudo foi registrado.
 
 Regra provisória do MVP, sem um indicador oficial da escola: a unidade de agregação é a disciplina na turma e
 o período, somando os pontos e as marcações de todos os alunos. Exemplo de denominadores: numa turma com Ana,
 Beto e Caio e uma atividade de 5 pontos, Ana tirou 4, Beto tirou 0 e Caio ainda está sem nota. A cobertura de
-notas é 2 ÷ 3 = 66,7% (parcial) e o aproveitamento é 4 ÷ 10 = 40,0%. Numa aula com os três matriculados, Ana
-presente e Beto com falta, a cobertura de frequência é 2 ÷ 3 = 66,7% e a taxa de presença é 1 ÷ 2 = 50,0%.
+notas é 2 ÷ 3 = 66,6% (parcial) e o aproveitamento é 4 ÷ 10 = 40,0%. Numa aula com os três matriculados, Ana
+presente e Beto com falta, a cobertura de frequência é 2 ÷ 3 = 66,6% e a taxa de presença é 1 ÷ 2 = 50,0%.
 
 ## Verificações
 
