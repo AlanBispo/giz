@@ -21,6 +21,7 @@ const ResultadoAnual = lazy(() => import('../features/fechamento/components/Resu
 const Diario = lazy(() => import('../features/diario/components/Diario'))
 const Documentos = lazy(() => import('../features/secretaria/components/Documentos'))
 const PainelDaCoordenacao = lazy(() => import('../features/pendencias/components/PainelDaCoordenacao'))
+const PainelDaDiretoria = lazy(() => import('../features/indicadores/components/PainelDaDiretoria'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -88,6 +89,11 @@ export function RotasDaConta() {
           <PainelDaCoordenacao key={usuario.id} usuario={usuario.id} inicio={destino} />
         </Suspense>
         : <Navigate to={destino} replace />} />
+      <Route path="painel-diretoria" element={usuario && diretoria
+        ? <Suspense fallback={<p role="status">Carregando painel…</p>}>
+          <PainelDaDiretoria key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
       <Route path="acompanhamento" element={usuario && responsavel
         ? <Suspense fallback={<p role="status">Carregando acompanhamento…</p>}>
           <Acompanhamento key={usuario.id} usuario={usuario.id} inicio={destino} />
@@ -133,6 +139,7 @@ export function RotasDaConta() {
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
                 {podeVerResultado && <p><Link to="/resultado-anual">{professor ? 'Recuperação' : 'Resultado anual'}</Link></p>}
                 {podeGerir && <p><Link to="/painel-coordenacao">Painel da coordenação</Link></p>}
+                {diretoria && <p><Link to="/painel-diretoria">Painel da diretoria</Link></p>}
                 {podeGerir && <p><Link to="/documentos">Documentos da secretaria</Link></p>}
                 {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
                 {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}
