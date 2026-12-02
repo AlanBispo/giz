@@ -177,6 +177,43 @@ notas, a regra, o autor e a data, não se repete e não muda com alterações po
 O aluno consulta o próprio resultado, e o responsável o vê em **Acompanhamento escolar** quando o
 boletim e a frequência estão liberados.
 
+## Emitir documentos da secretaria
+
+Em **Documentos da secretaria**, coordenação e diretoria escolhem o documento:
+
+- **Ficha individual:** escolha a turma e o aluno. O período é o ano letivo da turma. A ficha mostra as
+  turmas do ano com as transferências, as notas bimestrais, a média, a recuperação, a nota final, as
+  aulas com marcação do aluno, as faltas e o resultado de cada disciplina.
+- **Ata de resultados finais:** escolha a turma, que define o ano. A ata lista os alunos em ordem
+  alfabética e numerada, com a nota final e o resultado de cada disciplina. Alunos transferidos para
+  outra turma ou que saíram da escola aparecem com a data e sem resultado.
+- **Histórico escolar:** escolha a turma e o aluno e, se quiser, o primeiro e o último ano. O histórico
+  reúne os anos letivos do aluno no Giz, com as turmas, as transferências, a nota final e o resultado
+  de cada disciplina e a frequência anual.
+
+Os documentos usam só os resultados fechados em **Resultado anual**. Antes da emissão, a tela lista os
+dados faltantes, como disciplina sem fechamento ou aluno sem data de nascimento, e a impressão fica
+bloqueada até que sejam resolvidos. Nada é preenchido com zero ou aprovação presumida. A impressão
+traz linhas para local, data e assinaturas da secretaria e da direção.
+
+Regras provisórias do MVP, sem modelo oficial de uma escola real:
+
+- Campos obrigatórios: nome da escola, nome e data de nascimento do aluno e o resultado fechado de
+  cada disciplina das turmas em que o aluno continua matriculado no fim do ano (ou da última turma, se
+  ele saiu). Uma disciplina que só existia na turma de origem de uma transferência entra no documento
+  apenas se tiver resultado fechado. As disciplinas e os alunos seguem a ordem alfabética, sem
+  diferenciar acentos e maiúsculas.
+- A frequência é a anual do aluno, guardada no fechamento, e aparece uma vez por ano. Aulas e faltas por
+  disciplina na ficha contam as marcações registradas; sem chamada, aparecem como **—**.
+- Resultado final do aluno no ano: reprovado por frequência se alguma disciplina tiver esse resultado;
+  senão, reprovado se alguma disciplina estiver reprovada; senão, aprovado. Exemplo: Matemática
+  aprovada após recuperação e Português aprovada resultam em **Aprovado**; com Português reprovada, o
+  resultado é **Reprovado**.
+- Um ano em que o aluno saiu da escola sem transferência interna aparece como **Saída em dd/mm/aaaa**,
+  sem resultado e sem exigir fechamento.
+- Anos cursados fora do Giz não constam no histórico, que informa essa limitação.
+- As assinaturas são feitas à mão no documento impresso.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

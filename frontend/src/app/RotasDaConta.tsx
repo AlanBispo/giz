@@ -19,6 +19,7 @@ const Avisos = lazy(() => import('../features/avisos/components/Avisos'))
 const Calendario = lazy(() => import('../features/calendario/components/Calendario'))
 const ResultadoAnual = lazy(() => import('../features/fechamento/components/ResultadoAnual'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
+const Documentos = lazy(() => import('../features/secretaria/components/Documentos'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -76,6 +77,11 @@ export function RotasDaConta() {
             modo={professor ? 'professor' : podeGerir ? 'gestao' : 'aluno'} />
         </Suspense>
         : <Navigate to={destino} replace />} />
+      <Route path="documentos" element={usuario && podeGerir
+        ? <Suspense fallback={<p role="status">Carregando documentos…</p>}>
+          <Documentos key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
       <Route path="acompanhamento" element={usuario && responsavel
         ? <Suspense fallback={<p role="status">Carregando acompanhamento…</p>}>
           <Acompanhamento key={usuario.id} usuario={usuario.id} inicio={destino} />
@@ -120,6 +126,7 @@ export function RotasDaConta() {
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
                 {podeVerResultado && <p><Link to="/resultado-anual">{professor ? 'Recuperação' : 'Resultado anual'}</Link></p>}
+                {podeGerir && <p><Link to="/documentos">Documentos da secretaria</Link></p>}
                 {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
                 {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}
                 {podeVerAvisos && <p><Link to="/avisos">Avisos escolares</Link></p>}
