@@ -70,14 +70,18 @@ def salvar_publicacao(
         if publicacao.valor > saldo:
             raise ValidationError({"valor": "O valor excede o saldo de pontos de atividades do bimestre."})
     if publicacao_id is not None:
+        contexto_mudou = contexto_anterior != tuple(getattr(publicacao, campo) for campo in campos_contexto)
         if Entrega.objects.filter(publicacao=publicacao).exists() and (
-            contexto_anterior != tuple(getattr(publicacao, campo) for campo in campos_contexto)
-            or publicacao.prazo_entrega is None
+            contexto_mudou or publicacao.prazo_entrega is None
         ):
             raise ValidationError({"non_field_errors": "Preserve o contexto e o prazo da atividade com entregas."})
+        if contexto_mudou and Publicacao.objects.filter(pk=publicacao.pk, prova_online__isnull=False).exists():
+            raise ValidationError({
+                "non_field_errors": "Turma, disciplina, bimestre e tipo não podem mudar em uma prova aplicada no Giz."
+            })
         maior_nota = maior_nota_da_publicacao(publicacao_id=publicacao_id)
         if maior_nota is not None:
-            if contexto_anterior != tuple(getattr(publicacao, campo) for campo in campos_contexto):
+            if contexto_mudou:
                 raise ValidationError({
                     "non_field_errors": "Turma, disciplina, bimestre e tipo não podem mudar após o lançamento de notas."
                 })
@@ -128,7 +132,7 @@ def excluir_publicacao(*, professor: Usuario, publicacao_id: int, versao: int) -
         publicacao.delete()
     except ProtectedError as erro:
         raise ValidationError({
-            "non_field_errors": "Uma publicação com notas lançadas ou entregas não pode ser excluída."
+            "non_field_errors": "Uma publicação com notas lançadas, entregas ou envios de prova on-line não pode ser excluída."
         }) from erro
 
 

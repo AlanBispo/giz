@@ -26,13 +26,14 @@ class PublicacaoSerializer(serializers.ModelSerializer):
     resposta_enviada = serializers.CharField(read_only=True, allow_null=True)
     nota_aluno = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True, allow_null=True)
     pode_entregar = serializers.BooleanField(read_only=True, default=False)
+    aplicada_no_giz = serializers.BooleanField(read_only=True, default=False)
 
     class Meta:
         model = Publicacao
         fields = (
             "id", "titulo", "descricao", "data", "tipo", "valor", "turma", "disciplina",
             "bimestre", "nome_turma", "nome_disciplina", "numero_bimestre", "versao", "prazo_entrega",
-            "enviada_em", "resposta_enviada", "nota_aluno", "pode_entregar",
+            "enviada_em", "resposta_enviada", "nota_aluno", "pode_entregar", "aplicada_no_giz",
         )
         validators = []
 

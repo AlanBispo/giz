@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "secretaria",
     "pendencias",
     "indicadores",
+    "provas",
 ]
 
 MIDDLEWARE = [
