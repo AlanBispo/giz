@@ -22,6 +22,7 @@ const Diario = lazy(() => import('../features/diario/components/Diario'))
 const Documentos = lazy(() => import('../features/secretaria/components/Documentos'))
 const PainelDaCoordenacao = lazy(() => import('../features/pendencias/components/PainelDaCoordenacao'))
 const PainelDaDiretoria = lazy(() => import('../features/indicadores/components/PainelDaDiretoria'))
+const ProvaOnline = lazy(() => import('../features/provas/components/ProvaOnline'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -121,6 +122,11 @@ export function RotasDaConta() {
         : <Navigate to={destino} replace />} />
       <Route path="frequencia" element={usuario && !responsavel
         ? <Frequencia key={usuario.id} usuario={usuario.id} modo={modoFrequencia} inicio={destino} />
+        : <Navigate to={destino} replace />} />
+      <Route path="provas/:publicacaoId" element={usuario && podeVerAtividades
+        ? <Suspense fallback={<p role="status">Carregando prova…</p>}>
+          <ProvaOnline key={usuario.id} usuario={usuario.id} professor={professor} />
+        </Suspense>
         : <Navigate to={destino} replace />} />
       <Route path="notas/:publicacaoId" element={usuario?.perfil === 'professor'
         ? <LancamentoNotas key={usuario.id} usuario={usuario.id} />

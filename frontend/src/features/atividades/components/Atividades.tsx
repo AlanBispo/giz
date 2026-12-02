@@ -78,6 +78,7 @@ export function Atividades({ usuario, professor, inicio }: {
               {professor && item.prazo_entrega && <p>Prazo de entrega: <time dateTime={item.prazo_entrega}>
                 {item.prazo_entrega.split('-').reverse().join('/')}
               </time></p>}
+              {!professor && item.aplicada_no_giz && <p><Link to={`/provas/${item.id}`}>Abrir prova on-line</Link></p>}
               {!professor && <MinhaEntrega item={item} usuario={usuario} />}
               {professor && vinculos.data && !formulario && (
                 confirmacao?.id === item.id ? (
@@ -100,6 +101,9 @@ export function Atividades({ usuario, professor, inicio }: {
                 ) : (
                   <div className="acoes-publicacao">
                     <Link to={`/notas/${item.id}`}>{item.prazo_entrega ? 'Entregas e notas' : 'Lançar notas'}</Link>
+                    {item.tipo === 'prova' && <Link to={`/provas/${item.id}`}>
+                      {item.aplicada_no_giz ? 'Prova on-line e correção' : 'Preparar prova on-line'}
+                    </Link>}
                     <button type="button" disabled={excluir.isPending} onClick={() => setFormulario(item)}>Editar</button>
                     <button type="button" disabled={excluir.isPending} onClick={() => {
                       excluir.reset()
