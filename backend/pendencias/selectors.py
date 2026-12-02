@@ -1,17 +1,19 @@
 from datetime import date, timedelta
 
-from django.db.models import Count, Exists, F, Func, IntegerField, OuterRef, Q, QuerySet, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models import (
+    Case, Count, Exists, F, IntegerField, OuterRef, Q, QuerySet, Subquery, When,
+)
+from django.db.models.functions import Coalesce, Greatest
 
-from atividades.models import Publicacao
+from atividades.models import Entrega, Publicacao
 from calendario.models import ItemCalendario
 from escolas.models import Escola, Matricula, VinculoDocente
 from frequencia.models import Frequencia
-from notas.selectors import matriculas_para_lancamento
+from notas.models import Nota
 
 
-def _contagem(consulta: QuerySet) -> Coalesce:
-    total = consulta.order_by().annotate(total=Func(F("pk"), function="COUNT")).values("total")
+def _contagem(consulta: QuerySet, *, grupo: str) -> Coalesce:
+    total = consulta.order_by().values(grupo).annotate(total=Count("pk")).values("total")
     return Coalesce(Subquery(total, output_field=IntegerField()), 0)
 
 
@@ -50,15 +52,19 @@ def chamadas_pendentes(*, hoje: date, **filtros: int | date | None) -> list[dict
         Q(matricula__inicio__isnull=True) | Q(matricula__inicio__lte=OuterRef("data")),
         Q(matricula__fim__isnull=True) | Q(matricula__fim__gt=OuterRef("data")),
     )
-    aulas = _filtrar(
-        ItemCalendario.objects.filter(tipo=ItemCalendario.Tipo.AULA, cancelada=False, data__lt=hoje),
-        **filtros,
-    ).select_related("turma__ano_letivo", "disciplina", "reposicao_de").annotate(
-        esperadas=_contagem(esperadas), registradas=_contagem(registradas),
-    ).filter(registradas__lt=F("esperadas")).order_by(
-        "data", "turma__nome", "disciplina__nome", "pk",
+    aulas = list(
+        _filtrar(
+            ItemCalendario.objects.filter(tipo=ItemCalendario.Tipo.AULA, cancelada=False, data__lt=hoje),
+            **filtros,
+        )
+        .select_related("turma__ano_letivo", "disciplina", "reposicao_de")
+        .annotate(
+            esperadas=_contagem(esperadas, grupo="turma_id"),
+            registradas=_contagem(registradas, grupo="chamada_id"),
+        )
+        .filter(registradas__lt=F("esperadas"))
+        .order_by("data", "turma__nome", "disciplina__nome", "pk")
     )
-    aulas = list(aulas)
     professores = _professores(pares={(a.turma_id, a.disciplina_id) for a in aulas})
     return [
         {
@@ -79,44 +85,56 @@ def chamadas_pendentes(*, hoje: date, **filtros: int | date | None) -> list[dict
 
 
 def notas_atrasadas(*, hoje: date, dias: int, **filtros: int | date | None) -> list[dict]:
+    publicacao = OuterRef(OuterRef("pk"))
+    sem_nota = ~Exists(Nota.objects.filter(publicacao_id=publicacao, matricula__aluno_id=OuterRef("aluno_id")))
+    vigentes = Matricula.objects.filter(turma_id=OuterRef("turma_id")).para_publicacao(data=OuterRef("publicada_em"))
+    com_entrega = Matricula.objects.filter(
+        Exists(Entrega.objects.filter(publicacao_id=publicacao, matricula_id=OuterRef("pk"))),
+        turma_id=OuterRef("turma_id"),
+    )
     publicacoes = list(
-        _filtrar(Publicacao.objects.filter(data__lt=hoje - timedelta(days=dias)), **filtros)
+        _filtrar(Publicacao.objects.all(), **filtros)
+        .annotate(
+            inicio_do_prazo=Greatest("data", Coalesce("publicada_em", "data")),
+            lancadas=_contagem(Nota.objects.filter(publicacao_id=OuterRef("pk")), grupo="publicacao_id"),
+            pendentes=Case(
+                When(prazo_entrega__isnull=True, then=_contagem(vigentes.filter(sem_nota), grupo="turma_id")),
+                default=_contagem(com_entrega.filter(sem_nota), grupo="turma_id"),
+            ),
+        )
+        .filter(inicio_do_prazo__lt=hoje - timedelta(days=dias), pendentes__gt=0)
         .select_related("turma__ano_letivo", "disciplina", "bimestre")
         .order_by("data", "turma__nome", "disciplina__nome", "pk")
     )
-    pendencias = []
-    for publicacao in publicacoes:
-        totais = matriculas_para_lancamento(publicacao=publicacao).aggregate(
-            esperadas=Count("pk"), pendentes=Count("pk", filter=Q(tem_nota=False)),
-        )
-        if totais["pendentes"]:
-            pendencias.append((publicacao, totais))
-    professores = _professores(pares={(p.turma_id, p.disciplina_id) for p, _ in pendencias})
+    professores = _professores(pares={(p.turma_id, p.disciplina_id) for p in publicacoes})
     return [
         {
-            "publicacao_id": publicacao.pk,
-            "titulo": publicacao.titulo,
-            "tipo": publicacao.tipo,
-            "data": publicacao.data,
-            "prazo_lancamento": publicacao.data + timedelta(days=dias),
-            "bimestre": publicacao.bimestre.numero,
-            "turma_id": publicacao.turma_id,
-            "turma": str(publicacao.turma),
-            "disciplina_id": publicacao.disciplina_id,
-            "disciplina": publicacao.disciplina.nome,
-            "professores": professores.get((publicacao.turma_id, publicacao.disciplina_id), []),
-            "esperadas": totais["esperadas"],
-            "lancadas": totais["esperadas"] - totais["pendentes"],
+            "publicacao_id": item.pk,
+            "titulo": item.titulo,
+            "tipo": item.tipo,
+            "data": item.data,
+            "prazo_lancamento": item.inicio_do_prazo + timedelta(days=dias),
+            "bimestre": item.bimestre.numero,
+            "turma_id": item.turma_id,
+            "turma": str(item.turma),
+            "disciplina_id": item.disciplina_id,
+            "disciplina": item.disciplina.nome,
+            "professores": professores.get((item.turma_id, item.disciplina_id), []),
+            "esperadas": item.lancadas + item.pendentes,
+            "lancadas": item.lancadas,
         }
-        for publicacao, totais in pendencias
+        for item in publicacoes
     ]
 
 
 def painel(*, hoje: date, filtros: dict) -> dict:
     dias = Escola.objects.get().dias_lancamento_notas
     campos = {campo: filtros.get(campo) for campo in ("turma", "disciplina", "professor", "de", "ate")}
+    if campos["de"] is None and campos["ate"] is None:
+        campos["de"] = date(hoje.year, 1, 1)
     return {
         "hoje": hoje,
+        "de": campos["de"],
         "dias_lancamento_notas": dias,
         "chamadas": chamadas_pendentes(hoje=hoje, **campos),
         "notas": notas_atrasadas(hoje=hoje, dias=dias, **campos),

@@ -42,6 +42,7 @@ class NotaAtrasadaSerializer(ItemSerializer):
 
 class PainelSerializer(serializers.Serializer):
     hoje = serializers.DateField()
+    de = serializers.DateField(allow_null=True)
     dias_lancamento_notas = serializers.IntegerField()
     chamadas = ChamadaPendenteSerializer(many=True)
     notas = NotaAtrasadaSerializer(many=True)

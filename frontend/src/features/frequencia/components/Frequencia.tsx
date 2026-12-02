@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 
 import { consultaFaltas, consultaFrequencia, consultaTurmas } from '../api/frequencia'
 import { LancarChamada } from './Chamada'
@@ -70,8 +70,7 @@ function MinhasFaltas({ usuario }: { usuario: number }) {
 }
 
 function SelecaoDeTurma({ usuario }: { usuario: number }) {
-  const [parametros] = useSearchParams()
-  const [turma, selecionar] = useState(() => parametros.get('turma') ?? '')
+  const [turma, selecionar] = useState('')
   const turmas = useQuery(consultaTurmas(usuario))
   if (turmas.isPending) return <p role="status">Carregando turmas…</p>
   if (turmas.isError) return (
@@ -88,7 +87,7 @@ function SelecaoDeTurma({ usuario }: { usuario: number }) {
           {turmas.data.map(({ id, nome, ano }) => <option key={id} value={id}>{nome} ({ano})</option>)}
         </select>
       </label>
-      {turma && turmas.data.some(({ id }) => String(id) === turma) && <ConsultaDaTurma usuario={usuario} turma={turma} />}
+      {turma && <ConsultaDaTurma usuario={usuario} turma={turma} />}
     </>
   )
 }

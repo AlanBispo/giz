@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from atividades.models import Publicacao
+from atividades.models import Entrega, Publicacao
 from calendario.models import ItemCalendario
 from contas.models import Usuario
 from escolas.models import AnoLetivo, Bimestre, Disciplina, Escola, Matricula, Turma, VinculoDocente
@@ -126,7 +126,47 @@ class PainelDaCoordenacaoTest(TestCase):
         self.assertEqual(self._painel()["notas"], [])
         self.escola.dias_lancamento_notas = 4
         self.escola.save()
-        self.assertEqual([n["titulo"] for n in self._painel()["notas"]], ["Prova", "Lista"])
+        self.assertEqual([n["titulo"] for n in self._painel()["notas"]], ["Prova"])
+
+    def test_prazo_vence_no_dia_seguinte_e_conta_da_publicacao_retroativa(self, hoje) -> None:
+        hoje.return_value = date(2027, 3, 8)
+        self.assertEqual(self._painel()["notas"], [])
+        hoje.return_value = date(2027, 3, 9)
+        self.assertEqual([n["titulo"] for n in self._painel()["notas"]], ["Prova"])
+        Publicacao.objects.filter(pk=self.prova.pk).update(publicada_em=date(2027, 3, 5))
+        self.assertEqual(self._painel()["notas"], [])
+
+    def test_atividade_com_entrega_so_espera_nota_de_quem_entregou(self, _hoje) -> None:
+        self.escola.dias_lancamento_notas = 4
+        self.escola.save()
+        Entrega.objects.create(publicacao=self.no_prazo, matricula=self.matriculas["Ana"], resposta="Feito")
+        notas = self._painel()["notas"]
+        self.assertEqual([(n["titulo"], n["lancadas"], n["esperadas"]) for n in notas], [("Prova", 1, 2), ("Lista", 0, 1)])
+        Nota.objects.create(publicacao=self.no_prazo, matricula=self.matriculas["Ana"], valor=0)
+        self.assertEqual([n["titulo"] for n in self._painel()["notas"]], ["Prova"])
+
+    def test_painel_mostra_o_ano_corrente_por_padrao(self, hoje) -> None:
+        hoje.return_value = date(2028, 2, 1)
+        painel = self._painel()
+        self.assertEqual((painel["de"], painel["chamadas"], painel["notas"]), ("2028-01-01", [], []))
+        self.assertEqual(len(self._painel(de="2027-01-01")["chamadas"]), 4)
+        self.assertEqual(len(self._painel(ate="2027-12-31")["notas"]), 1)
+
+    def test_numero_de_consultas_nao_cresce_com_as_pendencias(self, _hoje) -> None:
+        self._painel()
+        with self.assertNumQueries(7):
+            self._painel()
+        for dia in (5, 6, 7):
+            Publicacao.objects.create(
+                turma=self.turma, disciplina=self.portugues, bimestre=self.bimestre, titulo=f"Tarefa {dia}",
+                data=date(2027, 3, dia), tipo=Publicacao.Tipo.ATIVIDADE, valor="1.00",
+            )
+            ItemCalendario.objects.create(
+                tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre, turma=self.turma,
+                disciplina=self.portugues, data=date(2027, 3, dia),
+            )
+        with self.assertNumQueries(7):
+            self.assertEqual(len(self._painel()["notas"]), 4)
 
     def test_pendencia_sai_do_painel_depois_do_registro(self, _hoje) -> None:
         chamada = Chamada.objects.create(turma=self.turma, disciplina=self.matematica, data=self.ausente.data)
@@ -139,7 +179,7 @@ class PainelDaCoordenacaoTest(TestCase):
 
     def test_filtros_por_turma_disciplina_professor_e_periodo(self, _hoje) -> None:
         self.assertEqual(self._painel(professor=self.outro.pk), {
-            "hoje": "2027-03-20", "dias_lancamento_notas": 7, "chamadas": [], "notas": [],
+            "hoje": "2027-03-20", "de": "2027-01-01", "dias_lancamento_notas": 7, "chamadas": [], "notas": [],
         })
         self.assertEqual(len(self._painel(professor=self.professor.pk)["chamadas"]), 3)
         self.assertEqual(self._painel(turma=self.outra_turma.pk)["chamadas"], [])
