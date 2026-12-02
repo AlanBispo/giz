@@ -1,0 +1,55 @@
+main:has(.area-painel-diretoria) {
+  max-width: 72rem;
+  margin-top: 1rem;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.area-painel-diretoria h1 {
+  margin: 0.75rem 0 1rem;
+}
+
+.area-painel-diretoria a {
+  color: #224b37;
+}
+
+.filtros-painel-diretoria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filtros-painel-diretoria select {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #6a8475;
+  border-radius: 0.375rem;
+}
+
+.tabela-painel-diretoria {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.tabela-painel-diretoria table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabela-painel-diretoria th,
+.tabela-painel-diretoria td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #c9d9ce;
+  vertical-align: top;
+}
+
+.tabela-painel-diretoria thead th,
+.tabela-painel-diretoria tfoot th,
+.tabela-painel-diretoria tfoot td {
+  background: #f1f6f2;
+}
+
+.tabela-painel-diretoria small {
+  display: block;
+  font-weight: 400;
+}

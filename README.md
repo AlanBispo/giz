@@ -243,6 +243,33 @@ transferência) vale desde o começo do ano, como na chamada e no lançamento de
 aluno no meio do ano faz as chamadas e as notas anteriores voltarem como pendentes. Na virada do ano, o
 período padrão começa em 1º de janeiro; informe o período para ver pendências do ano anterior.
 
+## Acompanhar indicadores no painel da diretoria
+
+Em **Painel da diretoria**, a diretoria escolhe uma turma e o período (um bimestre ou o ano letivo inteiro) e
+vê, por disciplina e para a turma toda, os indicadores e as quantidades usadas em cada cálculo. Só entram
+registros com data anterior a hoje, no horário de São Paulo.
+
+- **Desempenho:** aproveitamento = pontos obtidos ÷ pontos possíveis das notas lançadas. Zero lançado conta
+  com 0 ponto obtido; nota ausente fica fora do cálculo e reduz a cobertura.
+- **Cobertura de notas:** notas lançadas ÷ notas esperadas. Esperam nota os alunos matriculados na turma na
+  data da publicação; numa atividade com entrega, só quem entregou.
+- **Frequência:** taxa de presença = presenças ÷ marcações registradas nas aulas previstas e não canceladas do
+  período. Aluno sem marcação não conta como falta.
+- **Cobertura de frequência:** marcações registradas ÷ marcações esperadas, isto é, a soma dos alunos
+  matriculados na data de cada aula prevista. Reposições contam na própria data; aulas canceladas não contam.
+
+Os percentuais têm uma casa decimal. As coberturas são truncadas, para que só o registro completo apareça
+como 100,0%; os demais indicadores são arredondados (0,05 sobe).
+
+Cada indicador informa **Sem dados para calcular** quando nada foi registrado, **Resultado parcial** quando há
+menos registros que o esperado e **Registros completos** quando tudo foi registrado.
+
+Regra provisória do MVP, sem um indicador oficial da escola: a unidade de agregação é a disciplina na turma e
+o período, somando os pontos e as marcações de todos os alunos. Exemplo de denominadores: numa turma com Ana,
+Beto e Caio e uma atividade de 5 pontos, Ana tirou 4, Beto tirou 0 e Caio ainda está sem nota. A cobertura de
+notas é 2 ÷ 3 = 66,6% (parcial) e o aproveitamento é 4 ÷ 10 = 40,0%. Numa aula com os três matriculados, Ana
+presente e Beto com falta, a cobertura de frequência é 2 ÷ 3 = 66,6% e a taxa de presença é 1 ÷ 2 = 50,0%.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:
