@@ -111,7 +111,7 @@ function Linha({ rotulo, indicadores: { desempenho, frequencia } }: { rotulo: st
       </td>
       <td>
         {percentual(frequencia.taxa_presenca)}
-        <small>{frequencia.presencas} presenças e {frequencia.faltas} faltas em {frequencia.aulas} aulas</small>
+        <small>{frequencia.presencas} presenças e {frequencia.faltas} faltas em {frequencia.aulas} aulas previstas</small>
       </td>
       <td>
         {percentual(frequencia.cobertura)}

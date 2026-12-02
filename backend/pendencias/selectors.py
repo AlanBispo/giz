@@ -12,7 +12,7 @@ from frequencia.models import Frequencia
 from notas.models import Nota
 
 
-def _contagem(consulta: QuerySet, *, grupo: str) -> Coalesce:
+def contagem(consulta: QuerySet, *, grupo: str) -> Coalesce:
     total = consulta.order_by().values(grupo).annotate(total=Count("pk")).values("total")
     return Coalesce(Subquery(total, output_field=IntegerField()), 0)
 
@@ -43,19 +43,21 @@ def _filtrar(
     return consulta
 
 
-def anotacoes_de_chamada() -> dict[str, Coalesce]:
-    esperadas = Matricula.objects.filter(turma_id=OuterRef("turma_id")).vigentes_em(data=OuterRef("data"))
-    registradas = Frequencia.objects.filter(
+def marcacoes_vigentes() -> QuerySet[Frequencia]:
+    return Frequencia.objects.filter(
         chamada__turma_id=OuterRef("turma_id"), chamada__disciplina_id=OuterRef("disciplina_id"),
         chamada__data=OuterRef("data"),
     ).filter(
         Q(matricula__inicio__isnull=True) | Q(matricula__inicio__lte=OuterRef("data")),
         Q(matricula__fim__isnull=True) | Q(matricula__fim__gt=OuterRef("data")),
     )
+
+
+def anotacoes_de_chamada() -> dict[str, Coalesce]:
+    esperadas = Matricula.objects.filter(turma_id=OuterRef("turma_id")).vigentes_em(data=OuterRef("data"))
     return {
-        "esperadas": _contagem(esperadas, grupo="turma_id"),
-        "registradas": _contagem(registradas, grupo="chamada_id"),
-        "presencas": _contagem(registradas.filter(presente=True), grupo="chamada_id"),
+        "esperadas": contagem(esperadas, grupo="turma_id"),
+        "registradas": contagem(marcacoes_vigentes(), grupo="chamada_id"),
     }
 
 
@@ -68,10 +70,10 @@ def anotacoes_de_lancamento() -> dict[str, Coalesce | Case]:
         turma_id=OuterRef("turma_id"),
     )
     return {
-        "lancadas": _contagem(Nota.objects.filter(publicacao_id=OuterRef("pk")), grupo="publicacao_id"),
+        "lancadas": contagem(Nota.objects.filter(publicacao_id=OuterRef("pk")), grupo="publicacao_id"),
         "pendentes": Case(
-            When(prazo_entrega__isnull=True, then=_contagem(vigentes.filter(sem_nota), grupo="turma_id")),
-            default=_contagem(com_entrega.filter(sem_nota), grupo="turma_id"),
+            When(prazo_entrega__isnull=True, then=contagem(vigentes.filter(sem_nota), grupo="turma_id")),
+            default=contagem(com_entrega.filter(sem_nota), grupo="turma_id"),
         ),
     }
 

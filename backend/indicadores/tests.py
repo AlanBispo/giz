@@ -171,6 +171,26 @@ class PainelDaDiretoriaTest(TestCase):
         self.assertEqual((total["aulas"], total["marcacoes_registradas"], total["marcacoes_esperadas"]), (2, 6, 6))
         self.assertEqual((total["presencas"], total["faltas"], total["taxa_presenca"]), (5, 1, "83.3"))
 
+    def test_aula_sem_alunos_matriculados_nao_conta(self, _hoje) -> None:
+        ItemCalendario.objects.create(
+            tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre1, turma=self.vazia,
+            disciplina=self.portugues, data=date(2027, 3, 2),
+        )
+        dados = self.api.get(reverse("indicadores-da-turma", args=[self.vazia.pk])).json()
+        self.assertEqual(dados["disciplinas"], [])
+        self.assertEqual(dados["turma_toda"]["frequencia"]["aulas"], 0)
+
+    def test_disciplina_so_no_calendario_aparece(self, _hoje) -> None:
+        artes = Disciplina.objects.create(nome="Artes")
+        ItemCalendario.objects.create(
+            tipo=ItemCalendario.Tipo.AULA, bimestre=self.bimestre1, turma=self.turma, disciplina=artes,
+            data=date(2027, 3, 2),
+        )
+        artes_dados = self._consultar()["disciplinas"][0]
+        self.assertEqual(artes_dados["disciplina"], "Artes")
+        self.assertEqual(artes_dados["frequencia"]["marcacoes_esperadas"], 3)
+        self.assertEqual(artes_dados["frequencia"]["situacao"], "sem_dados")
+
     def test_numero_de_consultas_e_constante(self, _hoje) -> None:
         with self.assertNumQueries(6):
             self._consultar()

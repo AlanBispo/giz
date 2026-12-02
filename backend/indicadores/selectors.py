@@ -9,7 +9,7 @@ from calendario.models import ItemCalendario
 from escolas.models import Bimestre, Turma
 from fechamento.selectors import disciplinas_das_turmas
 from notas.models import Nota
-from pendencias.selectors import anotacoes_de_chamada, anotacoes_de_lancamento
+from pendencias.selectors import anotacoes_de_chamada, anotacoes_de_lancamento, contagem, marcacoes_vigentes
 
 
 def _percentual(parte: Decimal | int, todo: Decimal | int, *, arredondamento: str = ROUND_HALF_UP) -> Decimal | None:
@@ -32,7 +32,7 @@ def _publicacoes(*, turma: Turma, bimestre: Bimestre | None, hoje: date) -> Quer
     pontos = Nota.objects.filter(publicacao_id=OuterRef("pk")).order_by().values("publicacao_id").annotate(
         total=Sum("valor"),
     ).values("total")
-    publicacoes = Publicacao.objects.filter(turma=turma, data__lt=hoje)
+    publicacoes = Publicacao.objects.filter(turma=turma, data__lt=hoje).select_related("disciplina")
     if bimestre is not None:
         publicacoes = publicacoes.filter(bimestre=bimestre)
     return publicacoes.annotate(
@@ -45,7 +45,9 @@ def _aulas(*, turma: Turma, bimestre: Bimestre | None, hoje: date) -> QuerySet[I
     aulas = ItemCalendario.objects.filter(tipo=ItemCalendario.Tipo.AULA, turma=turma, cancelada=False, data__lt=hoje)
     if bimestre is not None:
         aulas = aulas.filter(bimestre=bimestre)
-    return aulas.select_related("disciplina").annotate(**anotacoes_de_chamada()).filter(esperadas__gt=0)
+    return aulas.select_related("disciplina").annotate(
+        presencas=contagem(marcacoes_vigentes().filter(presente=True), grupo="chamada_id"), **anotacoes_de_chamada(),
+    ).filter(esperadas__gt=0)
 
 
 def _vazio() -> dict:
@@ -83,7 +85,8 @@ def indicadores_da_turma(*, turma: Turma, bimestre: Bimestre | None, hoje: date)
     nomes = {d.pk: d.nome for d in disciplinas_das_turmas(turmas=[turma])}
     totais = {pk: _vazio() for pk in nomes}
     for publicacao in _publicacoes(turma=turma, bimestre=bimestre, hoje=hoje):
-        item = totais[publicacao.disciplina_id]
+        nomes.setdefault(publicacao.disciplina_id, publicacao.disciplina.nome)
+        item = totais.setdefault(publicacao.disciplina_id, _vazio())
         item["lancadas"] += publicacao.lancadas
         item["esperadas_notas"] += publicacao.lancadas + publicacao.pendentes
         item["pontos_obtidos"] += publicacao.pontos
