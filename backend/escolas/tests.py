@@ -158,7 +158,7 @@ class EstruturaEscolarTest(TestCase):
         dados = self.api.get(rota).json()
         self.assertEqual(dados, {
             "nome": "Escola Giz", "media_minima": "5.00",
-            "pontos_atividades": "5.00", "pontos_prova": "5.00",
+            "pontos_atividades": "5.00", "pontos_prova": "5.00", "dias_lancamento_notas": 7,
         })
         resposta = self.api.patch(rota, {"media_minima": "6.50"}, format="json")
         self.assertEqual(resposta.status_code, 200)
@@ -168,6 +168,10 @@ class EstruturaEscolarTest(TestCase):
         self.assertEqual(
             self.api.patch(rota, {"pontos_prova": "-1.00"}, format="json").status_code, 400
         )
+        self.assertEqual(self.api.patch(rota, {"dias_lancamento_notas": 0}, format="json").status_code, 400)
+        self.assertEqual(self.api.patch(rota, {"dias_lancamento_notas": 91}, format="json").status_code, 400)
+        resposta = self.api.patch(rota, {"dias_lancamento_notas": 10}, format="json")
+        self.assertEqual(resposta.json()["dias_lancamento_notas"], 10)
 
     def test_cadastro_e_edicao_exigem_csrf_da_sessao(self) -> None:
         self.api = APIClient(enforce_csrf_checks=True)

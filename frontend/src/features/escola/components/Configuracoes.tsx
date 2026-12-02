@@ -15,12 +15,16 @@ const schema = z.object({
   media_minima: decimal,
   pontos_atividades: decimal,
   pontos_prova: decimal,
+  dias_lancamento_notas: z.string().trim()
+    .regex(/^\d{1,2}$/, 'Informe de 1 a 90 dias.')
+    .refine((valor) => Number(valor) >= 1 && Number(valor) <= 90, 'Informe de 1 a 90 dias.'),
 })
 
 const campos = [
   ['media_minima', 'Média mínima para aprovação'],
   ['pontos_atividades', 'Pontos de atividades por bimestre'],
   ['pontos_prova', 'Pontos da prova por bimestre'],
+  ['dias_lancamento_notas', 'Dias para lançar as notas após a data da atividade ou prova (ou da publicação, se posterior)'],
 ] as const
 
 function valoresDoFormulario(regras: Regras): ValoresRegras {
@@ -28,6 +32,7 @@ function valoresDoFormulario(regras: Regras): ValoresRegras {
     media_minima: regras.media_minima,
     pontos_atividades: regras.pontos_atividades,
     pontos_prova: regras.pontos_prova,
+    dias_lancamento_notas: regras.dias_lancamento_notas,
   }
 }
 
@@ -66,7 +71,7 @@ function FormularioRegras({ regras }: { regras: Regras }) {
         <label key={nome}>
           {rotulo}
           <input
-            inputMode="decimal"
+            inputMode={nome === 'dias_lancamento_notas' ? 'numeric' : 'decimal'}
             disabled={gravar.isPending}
             aria-invalid={Boolean(errors[nome])}
             aria-describedby={errors[nome] ? `erro-${nome}` : undefined}

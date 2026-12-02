@@ -20,8 +20,8 @@ class EscolaAdminSite(AdminSite):
 
 
 class EscolaAdmin(ModelAdmin):
-    fields = ("nome", "media_minima", "pontos_atividades", "pontos_prova")
-    readonly_fields = ("media_minima", "pontos_atividades", "pontos_prova")
+    fields = ("nome", "media_minima", "pontos_atividades", "pontos_prova", "dias_lancamento_notas")
+    readonly_fields = ("media_minima", "pontos_atividades", "pontos_prova", "dias_lancamento_notas")
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         return super().has_add_permission(request) and not Escola.objects.exists()

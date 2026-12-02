@@ -20,6 +20,7 @@ const Calendario = lazy(() => import('../features/calendario/components/Calendar
 const ResultadoAnual = lazy(() => import('../features/fechamento/components/ResultadoAnual'))
 const Diario = lazy(() => import('../features/diario/components/Diario'))
 const Documentos = lazy(() => import('../features/secretaria/components/Documentos'))
+const PainelDaCoordenacao = lazy(() => import('../features/pendencias/components/PainelDaCoordenacao'))
 
 export function RotasDaConta() {
   const sessao = useSessao()
@@ -82,6 +83,11 @@ export function RotasDaConta() {
           <Documentos key={usuario.id} usuario={usuario.id} inicio={destino} />
         </Suspense>
         : <Navigate to={destino} replace />} />
+      <Route path="painel-coordenacao" element={usuario && podeGerir
+        ? <Suspense fallback={<p role="status">Carregando painel…</p>}>
+          <PainelDaCoordenacao key={usuario.id} usuario={usuario.id} inicio={destino} />
+        </Suspense>
+        : <Navigate to={destino} replace />} />
       <Route path="acompanhamento" element={usuario && responsavel
         ? <Suspense fallback={<p role="status">Carregando acompanhamento…</p>}>
           <Acompanhamento key={usuario.id} usuario={usuario.id} inicio={destino} />
@@ -126,6 +132,7 @@ export function RotasDaConta() {
                 {podeConsultarNotas && <p><Link to="/notas">{podeGerir ? 'Notas da escola' : 'Minhas notas'}</Link></p>}
                 {podeConsultarNotas && <p><Link to="/boletim">{podeGerir ? 'Boletim por turma' : 'Meu boletim'}</Link></p>}
                 {podeVerResultado && <p><Link to="/resultado-anual">{professor ? 'Recuperação' : 'Resultado anual'}</Link></p>}
+                {podeGerir && <p><Link to="/painel-coordenacao">Painel da coordenação</Link></p>}
                 {podeGerir && <p><Link to="/documentos">Documentos da secretaria</Link></p>}
                 {diretoria && <p><Link to="/vinculos-responsaveis">Vínculos de responsáveis</Link></p>}
                 {responsavel && <p><Link to="/acompanhamento">Acompanhamento escolar</Link></p>}

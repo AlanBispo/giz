@@ -24,6 +24,9 @@ class Escola(models.Model):
         max_digits=5, decimal_places=2, default=Decimal("5.0"),
         validators=[MinValueValidator(Decimal("0"))],
     )
+    dias_lancamento_notas = models.PositiveSmallIntegerField(
+        default=7, validators=[MinValueValidator(1), MaxValueValidator(90)],
+    )
 
     class Meta:
         constraints = [
@@ -33,6 +36,10 @@ class Escola(models.Model):
                     media_minima__gte=0, pontos_atividades__gte=0, pontos_prova__gte=0
                 ),
                 name="escola_regras_nao_negativas",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(dias_lancamento_notas__range=(1, 90)),
+                name="escola_prazo_de_lancamento_valido",
             ),
         ]
 

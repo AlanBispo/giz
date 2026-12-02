@@ -10,7 +10,7 @@ from .models import AnoLetivo, Bimestre, Disciplina, Escola, Matricula, Turma, V
 class EscolaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Escola
-        fields = ("nome", "media_minima", "pontos_atividades", "pontos_prova")
+        fields = ("nome", "media_minima", "pontos_atividades", "pontos_prova", "dias_lancamento_notas")
         read_only_fields = ("nome",)
 
 

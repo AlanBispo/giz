@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "avisos",
     "fechamento",
     "secretaria",
+    "pendencias",
 ]
 
 MIDDLEWARE = [
