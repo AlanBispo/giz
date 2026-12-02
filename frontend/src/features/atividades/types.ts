@@ -21,6 +21,7 @@ export const publicacaoSchema = z.object({
   resposta_enviada: z.string().nullable(),
   nota_aluno: z.string().nullable(),
   pode_entregar: z.boolean(),
+  aplicada_no_giz: z.boolean(),
 })
 
 export const vinculoSchema = z.object({

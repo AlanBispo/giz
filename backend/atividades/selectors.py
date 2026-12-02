@@ -31,7 +31,9 @@ def contexto_docente(*, professor: Usuario) -> list[dict]:
 
 
 def publicacoes_visiveis(*, usuario: Usuario) -> QuerySet[Publicacao]:
-    publicacoes = Publicacao.objects.select_related("turma__ano_letivo", "disciplina", "bimestre")
+    publicacoes = Publicacao.objects.select_related("turma__ano_letivo", "disciplina", "bimestre").annotate(
+        aplicada_no_giz=Exists(Publicacao.objects.filter(pk=OuterRef("pk"), prova_online__isnull=False)),
+    )
     if usuario.perfil == Usuario.Perfil.PROFESSOR:
         return publicacoes.filter(Exists(vinculos_do_professor(professor=usuario).filter(
             turma_id=OuterRef("turma_id"), disciplina_id=OuterRef("disciplina_id"),
