@@ -24,7 +24,7 @@ const campos = [
   ['media_minima', 'Média mínima para aprovação'],
   ['pontos_atividades', 'Pontos de atividades por bimestre'],
   ['pontos_prova', 'Pontos da prova por bimestre'],
-  ['dias_lancamento_notas', 'Dias para lançar as notas após a data da atividade ou prova'],
+  ['dias_lancamento_notas', 'Dias para lançar as notas após a data da atividade ou prova (ou da publicação, se posterior)'],
 ] as const
 
 function valoresDoFormulario(regras: Regras): ValoresRegras {

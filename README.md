@@ -238,6 +238,11 @@ depende do prazo de entrega do aluno. A nota fica atrasada a partir do dia segui
 com 7 dias, uma prova de 01/03 publicada até essa data tem prazo até 08/03 e aparece como atrasada a partir de
 09/03 se faltar alguma nota. O filtro por professor usa os vínculos docentes atuais.
 
+Limitações conhecidas do MVP: uma matrícula cadastrada sem data de início (matrícula comum, fora de
+transferência) vale desde o começo do ano, como na chamada e no lançamento de notas. Por isso, matricular um
+aluno no meio do ano faz as chamadas e as notas anteriores voltarem como pendentes. Na virada do ano, o
+período padrão começa em 1º de janeiro; informe o período para ver pendências do ano anterior.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:

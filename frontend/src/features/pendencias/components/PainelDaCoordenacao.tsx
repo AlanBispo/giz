@@ -87,7 +87,7 @@ function Pendencias({ usuario, filtros }: { usuario: number; filtros: Filtros })
     <>
       <p>
         Situação em {data(painel.hoje)}{painel.de && `, a partir de ${data(painel.de)}`}. Prazo de lançamento: {painel.dias_lancamento_notas} dias após a data da
-        atividade ou prova.{' '}
+        atividade ou prova, ou da publicação, se posterior.{' '}
         <button type="button" disabled={consulta.isFetching} onClick={() => void consulta.refetch()}>
           {consulta.isFetching ? 'Atualizando…' : 'Atualizar painel'}
         </button>

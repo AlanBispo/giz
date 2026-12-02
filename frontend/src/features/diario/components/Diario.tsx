@@ -11,7 +11,7 @@ import { consultaDiario, salvarConteudo, type AulaDiario } from '../api/diario'
 import './diario.css'
 
 const dataOpcional = z.union([z.iso.date(), z.literal('')])
-const filtrosSchema = z.object({ turma: z.string(), disciplina: z.string(), de: dataOpcional, ate: dataOpcional })
+const filtrosSchema = z.object({ turma: z.string().regex(/^\d*$/), disciplina: z.string().regex(/^\d*$/), de: dataOpcional, ate: dataOpcional })
   .refine(({ de, ate }) => !de || !ate || de <= ate, { path: ['ate'], message: 'A data final deve ser igual ou posterior à inicial.' })
 const semFiltros = { turma: '', disciplina: '', de: '', ate: '' }
 const conteudoSchema = z.object({ conteudo: z.string().trim().min(1, 'Informe o conteúdo.').max(5000) })

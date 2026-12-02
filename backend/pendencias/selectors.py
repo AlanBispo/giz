@@ -95,7 +95,7 @@ def notas_atrasadas(*, hoje: date, dias: int, **filtros: int | date | None) -> l
     publicacoes = list(
         _filtrar(Publicacao.objects.all(), **filtros)
         .annotate(
-            inicio_do_prazo=Greatest("data", Coalesce("publicada_em", "data")),
+            inicio_do_prazo=Greatest("data", "publicada_em"),
             lancadas=_contagem(Nota.objects.filter(publicacao_id=OuterRef("pk")), grupo="publicacao_id"),
             pendentes=Case(
                 When(prazo_entrega__isnull=True, then=_contagem(vigentes.filter(sem_nota), grupo="turma_id")),

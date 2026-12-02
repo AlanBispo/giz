@@ -190,6 +190,29 @@ class PainelDaCoordenacaoTest(TestCase):
         self.assertEqual(self.api.get(self.rota, {"de": "2027-03-10", "ate": "2027-03-01"}).status_code, 400)
         self.assertEqual(self.api.get(self.rota, {"turma": "x"}).status_code, 400)
 
+    def test_so_data_final_nao_aplica_o_ano_corrente(self, _hoje) -> None:
+        painel = self._painel(ate="2027-03-02")
+        self.assertIsNone(painel["de"])
+        self.assertEqual([c["data"] for c in painel["chamadas"]], ["2027-03-01", "2027-03-02"])
+
+    def test_marcacao_de_matricula_encerrada_nao_completa_a_chamada(self, _hoje) -> None:
+        beto = self.matriculas["Beto"]
+        beto.fim = date(2027, 3, 3)
+        beto.save()
+        Matricula.objects.create(aluno=beto.aluno, turma=self.turma, inicio=date(2027, 3, 3), transferida_de=beto)
+        chamada = Chamada.objects.get(data=date(2027, 3, 3))
+        self.assertEqual(chamada.frequencia_set.count(), 2)
+        Frequencia.objects.filter(chamada=chamada, matricula=beto).delete()
+        Frequencia.objects.create(chamada=chamada, matricula=beto, presente=True)
+        item = next(c for c in self._painel()["chamadas"] if c["data"] == "2027-03-03")
+        self.assertEqual((item["registradas"], item["esperadas"], item["situacao"]), (1, 2, "incompleta"))
+
+    def test_matricula_sem_inicio_vale_desde_o_comeco_do_ano(self, _hoje) -> None:
+        Matricula.objects.create(aluno=Usuario.objects.create_user(username="davi"), turma=self.turma)
+        chamadas = self._painel()["chamadas"]
+        self.assertEqual([(c["data"], c["esperadas"]) for c in chamadas][:2], [("2027-03-01", 3), ("2027-03-02", 3)])
+        self.assertIn("2027-03-03", [c["data"] for c in chamadas])
+
     def test_escola_nao_cadastrada_retorna_404(self, _hoje) -> None:
         Escola.objects.all().delete()
         self.assertEqual(self.api.get(self.rota).status_code, 404)
