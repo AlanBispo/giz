@@ -270,6 +270,38 @@ Beto e Caio e uma atividade de 5 pontos, Ana tirou 4, Beto tirou 0 e Caio ainda 
 notas é 2 ÷ 3 = 66,6% (parcial) e o aproveitamento é 4 ÷ 10 = 40,0%. Numa aula com os três matriculados, Ana
 presente e Beto com falta, a cobertura de frequência é 2 ÷ 3 = 66,6% e a taxa de presença é 1 ÷ 2 = 50,0%.
 
+## Aplicar provas on-line
+
+Em **Atividades e provas**, o professor abre **Preparar prova on-line** numa publicação do tipo prova. Ele
+escreve as questões, define o valor de cada uma e informa a abertura e o encerramento, no horário de São Paulo.
+A soma dos valores precisa ser igual ao valor da prova. Até a abertura, tudo pode ser alterado; depois dela,
+só o encerramento, e nada muda depois do primeiro envio.
+
+O aluno matriculado na turma abre **Abrir prova on-line**. Os enunciados aparecem a partir da abertura. Ele
+responde, marca a confirmação e envia. O envio é único e registra a data e a hora. Repetir a mesma
+confirmação devolve o mesmo envio, e respostas diferentes são recusadas.
+
+O professor da turma e da disciplina corrige cada envio na mesma tela, com os pontos de cada questão. A nota
+é a soma dos pontos e é gravada pelo lançamento de notas, então aparece uma única vez no boletim e nas
+consultas do aluno e do responsável. O responsável vê só a nota. As respostas ficam visíveis apenas para o
+próprio aluno e para o professor.
+
+A nota de quem enviou a prova pelo Giz só muda pela correção. **Lançar notas** recusa alterá-la, para que a
+nota seja sempre a soma dos pontos das questões. Depois de preparada, a prova on-line não pode ser cancelada
+nem mudar de turma, disciplina, bimestre ou tipo; para desistir dela, exclua a publicação antes do primeiro
+envio.
+
+Regras provisórias do MVP:
+
+- **Tipos de questão:** apenas dissertativas, com resposta em texto de até 5.000 caracteres. A correção é
+  sempre manual.
+- **Janela de aplicação:** data e hora de abertura e de encerramento definidas pelo professor. Exemplo: abre
+  em 10/06 às 8h e encerra às 10h; um envio às 10h01 é recusado.
+- **Retomada:** não há rascunho salvo. As respostas ficam na página até o envio e se perdem se ela for
+  fechada antes. Dentro da janela, o aluno pode reabrir a prova e começar de novo enquanto não enviar.
+- **Segunda chamada:** não é aplicada no Giz. O professor aplica a segunda chamada fora do sistema e lança a
+  nota em **Lançar notas**. Aluno com nota lançada não pode mais enviar a prova on-line.
+
 ## Verificações
 
 Em `backend/`, com o PostgreSQL em execução:
