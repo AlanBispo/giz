@@ -17,6 +17,7 @@ const regrasSchema = z.object({
   media_minima: z.string(),
   pontos_atividades: z.string(),
   pontos_prova: z.string(),
+  dias_lancamento_notas: z.number().int().transform(String),
 })
 
 export type Regras = z.infer<typeof regrasSchema>

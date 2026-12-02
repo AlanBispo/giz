@@ -72,7 +72,7 @@ def transferir_aluno(*, origem: Matricula, destino: Turma, vigencia: date) -> Ma
 
 
 @transaction.atomic
-def atualizar_regras(*, alteracoes: Mapping[str, Decimal]) -> Escola:
+def atualizar_regras(*, alteracoes: Mapping[str, Decimal | int]) -> Escola:
     escola = Escola.objects.select_for_update().get()
     limite = alteracoes.get("pontos_atividades", escola.pontos_atividades)
     if limite < escola.pontos_atividades and ha_periodo_acima_do_limite(limite=limite):
